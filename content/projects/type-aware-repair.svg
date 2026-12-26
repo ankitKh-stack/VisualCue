@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#f0c419"/>
+  <!-- Each row of dots is one dashed line with round ends: 12 rows of 12, then 2 -->
+  <path stroke="#201a00" stroke-width="22" stroke-linecap="round" stroke-dasharray="0 30.5" d="M32 22h340M32 51.5h340M32 81h340M32 110.5h340M32 140h340M32 169.5h340M32 199h340M32 228.5h340M32 258h340M32 287.5h340M32 317h340M32 346.5h340M32 376h35"/>
+  <g fill="none" stroke="#201a00" stroke-width="3.5">
+    <circle cx="93" cy="376" r="9"/>
+    <circle cx="123.5" cy="376" r="9"/>
+    <circle cx="154" cy="376" r="9"/>
+    <circle cx="184.5" cy="376" r="9"/>
+  </g>
+</svg>

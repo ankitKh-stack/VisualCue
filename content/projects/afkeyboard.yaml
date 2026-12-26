@@ -1,0 +1,24 @@
+name: AFKeyboard
+summary: Hold a key, talk, let go. Clean text appears at your cursor about 1.3 seconds later.
+problem: Dictation tools type every "um" and need fixing by hand.
+hardestDecision: Everyone brings their own API keys, so no key ever ships inside the app.
+madeWith: Windows, Kotlin, Deepgram, Groq
+status: Building
+order: 1
+milestones:
+  - name: Hold-to-talk on Windows
+    done: true
+  - name: Recover a failed dictation
+    done: true
+  - name: Publish in the Microsoft Store
+    done: false
+  - name: Daily use on Android
+    done: false
+nextStep: Fix the double-tap that sometimes misses hands-free mode.
+background: "#23282d"
+text: "#ffe3d4"
+picture:
+  file: afkeyboard.jpg
+  description: Design mockup of the AFKeyboard window while it listens, showing a Right Alt key with an orange light
+repo: ankitKh-stack/AFKeyboard
+showCodeLink: true

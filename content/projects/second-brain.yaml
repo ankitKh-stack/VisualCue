@@ -1,0 +1,28 @@
+name: Second Brain
+summary: Catches half-formed thoughts in seconds, keeps your exact words and links them to what you already think.
+problem: Ideas vanish before they are written down, and notes apps never tell you how two of them connect.
+hardestDecision: A cheap model files each thought by itself, and a stronger one reviews its work afterwards.
+madeWith: Python, Flask, Postgres, Claude
+status: Building
+order: 2
+milestones:
+  - name: Capture and link ideas
+    done: true
+  - name: Open it on a phone
+    done: true
+  - name: File thoughts automatically
+    done: true
+  - name: Track commitments and habits
+    done: true
+  - name: Map every idea
+    done: true
+  - name: Send to Notion and Google
+    done: false
+  - name: Open it to other people
+    done: false
+nextStep: Finish sending ideas to Notion and Google.
+background: "#0f3d3a"
+text: "#dff5ee"
+picture:
+  file: second-brain.svg
+  description: Drawing of one large dot joined by lines to ten smaller ones, some of them joined to each other
