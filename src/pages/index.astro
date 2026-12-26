@@ -1,0 +1,50 @@
+---
+import { getCollection } from 'astro:content';
+import '../styles.css';
+
+const [{ data: owner }] = await getCollection('owner');
+const projects = await getCollection('projects');
+const title = `${owner.name} | VisualCue`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={owner.line} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={owner.line} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.url} />
+  </head>
+  <body>
+    <header>
+      <h1>{owner.name}</h1>
+      <p>{owner.line}</p>
+      <ul>
+        <li><a href={owner.github}>GitHub</a></li>
+        {owner.linkedin && <li><a href={owner.linkedin}>LinkedIn</a></li>}
+        {owner.resume && <li><a href={owner.resume}>Resume</a></li>}
+      </ul>
+    </header>
+    <main>
+      {
+        projects.map(({ id, data }) => (
+          <section aria-labelledby={`${id}-name`}>
+            <h2 id={`${id}-name`}>{data.name}</h2>
+            <p>{data.summary}</p>
+            <p>Status: <strong>{data.status}</strong></p>
+            <h3>Milestones</h3>
+            <ul>
+              {data.milestones.map((milestone) => (
+                <li>{milestone.done ? 'Done' : 'Not done'}: {milestone.name}</li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </main>
+  </body>
+</html>

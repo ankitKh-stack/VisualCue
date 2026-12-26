@@ -1,0 +1,12 @@
+name: VisualCue
+summary: "This site: what I have built, and how far along the rest is."
+status: Building # Idea, Building, Shipped or Paused
+milestones:
+  - name: Decide what it does
+    done: true
+  - name: Choose a look
+    done: true
+  - name: Build it
+    done: false
+  - name: Launch
+    done: false
