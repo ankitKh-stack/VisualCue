@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE, throwaway. Question: what should VisualCue's home page look like?
+     VERDICT (2026-12-24): D4. One long page, a full screen and colour per Project, with a list of
+     names fixed on the left where the current one grows. Every Next Step shows in that list, so all
+     of them are on one screen; on a phone they sit once at the top. Rewrite it for the real site.
+     Round three: D and four versions of it (D1 to D4), switchable with the bottom bar or the arrow keys.
+     The other first looks still open with ?variant=A to H.
+     Open this file in a browser; there is nothing to install. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VisualCue look prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=Figtree:wght@400..800&family=Newsreader:opsz,wght@6..72,400..600&family=Schibsted+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;line-height:1.5;font-size:17px}
+button{font:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer;padding:0}
+a{color:inherit;text-underline-offset:.2em}
+img{display:block;width:100%;height:100%;object-fit:cover}
+ul{list-style:none;padding:0}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+h1,h2,h3{line-height:1.02;letter-spacing:-.025em;text-wrap:balance}
+
+/* pictures of each project, shared by every variant */
+.plate{container-type:inline-size;overflow:hidden;position:relative;background:var(--c);color:var(--ci);width:100%;height:100%}
+.plate .in{position:absolute;inset:0;padding:6cqw;display:flex;flex-direction:column;justify-content:center}
+.plate .big{font-weight:700;font-size:10cqw;line-height:1.02;letter-spacing:-.03em}
+.plate .sm{font-size:max(13px,3.6cqw);margin-top:3cqw;line-height:1.35}
+.dots{display:grid;grid-template-columns:repeat(25,1fr);gap:1.1cqw;margin-top:4cqw}
+.dots i{aspect-ratio:1;border-radius:50%;background:currentColor}
+.dots i.miss{background:none;box-shadow:inset 0 0 0 max(1.5px,.4cqw) currentColor}
+.plate ol{padding:0;list-style:none;font-weight:600;font-size:max(12px,5.1cqw);line-height:1.28;letter-spacing:-.015em}
+
+/* milestones, shared markup */
+.ms li{padding-left:1.7em;position:relative;margin:.35em 0}
+.ms li::before{content:"";position:absolute;left:0;top:.32em;width:.95em;height:.95em;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor}
+.ms li.d::before{background:currentColor}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* ---------- A: Gallery ---------- */
+.A{--m:clamp(16px,2.4vw,36px);font-family:Archivo,sans-serif;background:#e9edea;color:#14201b;padding:var(--m) var(--m) 140px}
+.A header{display:flex;flex-wrap:wrap;gap:16px 48px;justify-content:space-between;align-items:end;margin-bottom:clamp(32px,5vw,72px)}
+.A h1{font-size:clamp(44px,8.4vw,136px);font-stretch:88%;font-weight:750;letter-spacing:-.045em;line-height:.9}
+.A header p{max-width:34ch}
+.A nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.A nav button{padding:9px 16px;background:#d8dfda;font-weight:600}
+.A nav button[aria-pressed=true]{background:#14201b;color:#fff}
+.A .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:56px 20px}
+.A .it{grid-column:span 4;display:flex;flex-direction:column}
+.A .it .pic{aspect-ratio:4/3;overflow:hidden}
+.A .it .pic>*{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.A .it:hover .pic>*{transform:scale(1.025)}
+.A .it.l{grid-column:span 12}.A .it.l .pic{aspect-ratio:2.1/1}
+.A .it.m{grid-column:span 6}
+.A .it h2{font-size:clamp(24px,2.3vw,36px);margin:16px 0 6px}
+.A .it.l h2{font-size:clamp(32px,4.4vw,68px)}
+.A .meta{display:flex;gap:12px;align-items:center;margin-top:12px;font-weight:600}
+.A .bar{flex:0 1 140px;height:8px;background:#cbd4ce}.A .bar i{display:block;height:100%;background:#0d7a4f}
+.A .detail{display:grid;grid-template-columns:7fr 5fr;gap:40px}
+.A .detail .pic{aspect-ratio:4/3;overflow:hidden}
+.A .detail h2{font-size:clamp(36px,5vw,76px);margin-bottom:16px}
+.A .detail h3{font-size:20px;margin:28px 0 8px;letter-spacing:-.01em}
+.A .back{font-weight:700;padding:10px 18px;background:#14201b;color:#fff;margin-bottom:28px}
+
+/* ---------- B: Board ---------- */
+.B{font-family:Figtree,sans-serif;background:#fff;color:#1b1d2a;padding:24px 24px 120px;min-height:100vh;display:flex;flex-direction:column}
+.B header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;align-items:baseline;margin-bottom:20px}
+.B h1{font-size:clamp(26px,2.6vw,38px);font-weight:750}
+.B .cols{display:grid;grid-template-columns:.7fr 1.7fr 1.2fr .9fr;gap:12px;flex:1}
+.B .col{padding:18px;border-radius:4px}
+.B .col>h2{font-size:22px;margin-bottom:16px;display:flex;justify-content:space-between}
+.B .c-Idea{background:#eceef3}.B .c-Building{background:#ffd84d}.B .c-Shipped{background:#a9dcc0}.B .c-Paused{background:#dcd8d2}
+.B .c-Building .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.B .cards{display:grid;gap:12px;align-content:start}
+.B .card{background:#fff;border-radius:4px;overflow:hidden;display:flex;flex-direction:column;width:100%}
+.B .card:hover{background:#f6f6fa}
+.B .card .pic{aspect-ratio:16/9;display:block}
+.B .card .t{padding:14px 16px 16px;display:block}
+.B .card b{font-size:19px;letter-spacing:-.015em;display:block;line-height:1.2}
+.B .card .n{display:block;margin-top:8px;line-height:1.4}
+.B .segs{display:flex;gap:3px;margin-top:12px}.B .segs i{flex:1;height:7px;background:#d5d7e0}.B .segs i.d{background:#1b1d2a}
+.B dialog{margin:0 0 0 auto;height:100dvh;max-height:none;width:min(520px,100vw);border:0;padding:28px 28px 120px;color:inherit}
+.B dialog::backdrop{background:rgb(27 29 42/.45)}
+.B dialog .pic{aspect-ratio:16/10;margin:20px 0}
+.B dialog h2{font-size:36px}.B dialog h3{font-size:18px;margin:22px 0 6px;letter-spacing:0}
+.B .close{font-weight:700;padding:8px 14px;background:#eceef3;margin-bottom:20px}
+
+/* ---------- C: Timeline ---------- */
+.C{font-family:Newsreader,serif;font-size:19px;background:#101a24;color:#eef2f0;padding:clamp(20px,3.4vw,52px) clamp(16px,3.4vw,52px) 140px}
+.C header{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:end;margin-bottom:48px}
+.C h1{font-size:clamp(40px,5.6vw,88px);font-weight:450;letter-spacing:-.035em}
+.C header p{max-width:42ch;justify-self:end}
+.C .chart{--nm:clamp(190px,21vw,320px)}
+.C .months{display:grid;grid-template-columns:repeat(6,1fr);margin-left:var(--nm)}
+.C .months span{padding:8px 12px;background:#172432}.C .months span:nth-child(even){background:#1d2d3e}
+.C .row>button{display:grid;grid-template-columns:var(--nm) 1fr;width:100%;align-items:center;min-height:64px}
+.C .row>button:hover .nm{color:#ffb35c}
+.C .nm{font-size:clamp(20px,1.8vw,27px);line-height:1.1;padding-right:16px}
+.C .track{position:relative;height:64px;background:repeating-linear-gradient(90deg,#172432 0 16.6667%,#1d2d3e 16.6667% 33.3333%)}
+.C .span{position:absolute;top:14px;bottom:14px;min-width:14px;background:var(--s)}
+.C .lab{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:17px;padding:0 12px}
+.C .open{display:grid;grid-template-columns:5fr 4fr;gap:36px;padding:28px 0 52px}
+.C .open .pic{aspect-ratio:16/10}
+.C .open h3{font-size:23px;font-weight:500;margin:22px 0 8px;letter-spacing:-.01em}
+.C .lead{font-size:26px;line-height:1.3}
+.C .key{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:24px}.C .key i{display:inline-block;width:26px;height:14px;margin-right:9px;background:var(--s)}
+
+/* ---------- D: Index ---------- */
+.D{font-family:"Schibsted Grotesk",sans-serif;background:var(--c);color:var(--ci);min-height:100vh;padding:28px clamp(16px,2.6vw,40px) 110px;transition:background .35s,color .35s;display:grid;grid-template-columns:7fr 5fr;grid-template-rows:auto 1fr;gap:28px 48px}
+.D header{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;font-weight:550}
+.D h1{font-size:inherit;letter-spacing:0;line-height:inherit;font-weight:750}
+.D .names{align-self:center}
+.D .names button{font-size:clamp(34px,min(6.3vw,9.6vh),104px);font-weight:750;letter-spacing:-.05em;line-height:1.02;opacity:.38;display:block;transition:opacity .2s}
+.D .names button:hover{opacity:.7}
+.D .names button[aria-current=true]{opacity:1}
+.D .side{align-self:center}
+.D .side .pic{aspect-ratio:16/10;margin-bottom:22px}
+.D .side .plate{background:color-mix(in srgb,var(--ci) 12%,var(--c))}
+.D .side .one{font-size:clamp(20px,1.7vw,25px);line-height:1.3;font-weight:550}
+.D .two{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}
+.D .two h3{font-size:17px;letter-spacing:0;margin-bottom:6px}
+
+
+/* ---------- E: Posters ---------- */
+.E{font-family:Archivo,sans-serif;background:#d3d6d4;color:#151515;height:100dvh;display:flex;flex-direction:column;padding:20px 0 84px}
+.E header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 32px;padding:0 24px 16px}
+.E h1{font-size:22px;letter-spacing:-.01em}
+.E .rail{flex:1;min-height:0;display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding:0 24px 12px}
+.E .poster{flex:none;height:100%;aspect-ratio:5/7;scroll-snap-align:center;background:var(--c);color:var(--ci);display:flex;flex-direction:column;overflow:hidden;container-type:inline-size;position:relative}
+.E .art{flex:1;min-height:0;display:block;overflow:hidden}
+.E .poster h2{font-size:var(--fs,17cqw);font-stretch:80%;font-weight:800;letter-spacing:-.045em;line-height:.84;padding:5cqw 5cqw 3cqw;text-wrap:initial}
+.E .bill{padding:0 5cqw 5cqw;font-size:max(14px,3.3cqw);line-height:1.35;display:flex;justify-content:space-between;gap:5cqw;align-items:end;font-weight:550}
+.E .bill span:last-child{white-space:nowrap}
+.E .back{position:absolute;inset:0;background:var(--c);padding:6cqw;overflow:auto;font-size:max(15px,3.5cqw)}
+.E .back h2{font-size:9cqw;padding:0 0 3cqw}.E .back h3{font-size:1.15em;letter-spacing:0;margin:1.1em 0 .3em}
+
+/* ---------- F: Lines ---------- */
+.F{font-family:Figtree,sans-serif;background:#f7f8f8;color:#13202e;padding:28px 28px 110px}
+.F header{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;align-items:end;margin-bottom:12px}
+.F h1{font-size:clamp(30px,3.6vw,54px);font-weight:800}
+.F header p{max-width:46ch}
+.F svg{display:block;width:100%;height:auto}
+.F svg text{font:600 14px Figtree;fill:#13202e}
+.F svg .nm{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.F svg .ln{cursor:pointer}.F svg .ln:hover path{stroke-width:15}.F svg .ln:focus{outline:none}.F svg .ln:focus-visible path{stroke-width:17}
+.F .vert{display:none}
+.F .panel{display:grid;grid-template-columns:4fr 4fr 4fr;gap:32px;padding:28px;margin-top:16px;background:#fff;border-top:10px solid var(--l)}
+.F .panel h2{font-size:34px;margin-bottom:10px}.F .panel h3{font-size:18px;letter-spacing:0;margin:0 0 6px}.F .panel p+h3{margin-top:18px}
+.F .panel .pic{aspect-ratio:16/10}
+
+/* ---------- G: Shelf ---------- */
+.G{font-family:"Schibsted Grotesk",sans-serif;background:#26352f;color:#edf3ea;min-height:100vh;padding:28px 32px 110px}
+.G header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 40px;align-items:end}
+.G h1{font-size:clamp(28px,3.2vw,48px)}
+.G header p{max-width:48ch}
+.G .shelf{display:flex;align-items:end;justify-content:center;gap:5px;margin-top:44px;border-bottom:18px solid #a9764a;padding:0 12px}
+.G .bk{position:relative;flex:none;width:var(--w);height:var(--h);background:#efeee8;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.G .bk:hover{transform:translateY(-10px)}.G .bk[aria-expanded=true]{height:calc(var(--h) + 26px);transform:none}
+.G .bk i{position:absolute;inset:0;font-style:normal;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;padding:20px 0;font-weight:750;font-size:var(--f);letter-spacing:-.03em;line-height:1;white-space:nowrap;color:#1c2622}
+/* rotated 180deg, so clipping the "right end" of the text box leaves the top of the book bare */
+.G .bk i.fill{background:var(--c);color:var(--ci);clip-path:inset(0 0 calc(100% - var(--p)) 0)}
+.G .open{display:grid;grid-template-columns:5fr 4fr 4fr;gap:36px;padding-top:32px}
+.G .open .pic{aspect-ratio:16/10}
+.G .open h2{font-size:38px;margin-bottom:10px}.G .open h3{font-size:18px;letter-spacing:0;margin:0 0 6px}.G .open p+h3,.G .open ul+h3{margin-top:18px}
+
+/* ---------- H: Letter ---------- */
+.H{font-family:Newsreader,serif;background:#cfe0ee;color:#0a2440;padding:clamp(24px,5vw,80px) clamp(18px,7vw,120px) 150px;font-size:clamp(25px,3.05vw,47px);line-height:1.34;letter-spacing:-.018em}
+.H h1{font-size:inherit;font-weight:inherit;letter-spacing:inherit;line-height:inherit;display:inline}
+.H p.t{margin-bottom:.95em;max-width:32em}
+.H p.t button{display:inline;font-weight:600;text-decoration:underline;text-decoration-thickness:.07em;text-underline-offset:.13em}
+.H p.t button:hover,.H p.t button[aria-expanded=true]{background:#0a2440;color:#fff;text-decoration:none;box-shadow:0 0 0 .12em #0a2440}
+.H .th{display:inline-block;width:1.75em;height:1.05em;vertical-align:-.16em;margin-right:.22em;overflow:hidden}
+.H .th svg,.H .th img{width:100%;height:100%;object-fit:cover}
+.H .open{font-size:19px;letter-spacing:0;line-height:1.5;display:grid;grid-template-columns:5fr 4fr;gap:36px;background:#fff;padding:28px;margin:0 0 44px}
+.H .open .pic{aspect-ratio:16/10}.H .open h3{font-size:22px;margin:18px 0 6px;letter-spacing:-.01em}.H .open div>h3:first-child{margin-top:0}
+.H .sig{font-size:.6em}
+
+@media(max-width:800px){
+ .E .poster{height:auto;width:84vw;aspect-ratio:auto}.E .bill{flex-direction:column;align-items:start;gap:6px}
+ .F svg{display:none}.F .vert{display:grid;gap:34px;margin-top:24px}.F .panel{display:none}
+ .F .vert h2{font-size:26px;margin-bottom:10px}
+ .F .vert li{position:relative;padding:0 0 18px 38px;line-height:1.3}
+ .F .vert li::before{content:"";position:absolute;left:8px;top:6px;bottom:-6px;width:10px;background:var(--l)}
+ .F .vert li:not(.d)::before{opacity:.28}
+ .F .vert li:last-child::before{display:none}
+ .F .vert li::after{content:"";position:absolute;left:2px;top:0;width:22px;height:22px;border-radius:50%;background:#fff;border:5px solid var(--l)}
+ .F .vert li.d::after{background:var(--l)}
+ .G{padding:22px 16px 110px}
+ .G .shelf{flex-direction:column;align-items:stretch;padding:0;gap:4px;margin-top:24px}
+ .G .bk,.G .bk[aria-expanded=true]{width:var(--mw);height:max(46px,calc(var(--w)*.62))}
+ .G .bk:hover,.G .bk[aria-expanded=true]{transform:none}
+ .G .bk i{writing-mode:initial;transform:none;padding:0 14px;font-size:22px}
+ .G .bk i.fill{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+ .G .open,.H .open{grid-template-columns:1fr;gap:22px}.H .open{padding:18px;margin-inline:-6px}
+}
+
+/* ---------- D1 to D4: second pass on the Index ---------- */
+.X{font-family:"Schibsted Grotesk",sans-serif;background:var(--c);color:var(--ci);min-height:100vh;padding:28px clamp(16px,2.6vw,40px) 110px;transition:background .35s,color .35s}
+.X header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;font-weight:550}
+.X h1{font-size:inherit;letter-spacing:0;line-height:inherit;font-weight:750}
+.X h3{font-size:18px;letter-spacing:0;margin:0 0 6px}.X p+h3,.X ul+h3{margin-top:22px}
+.X .pic{aspect-ratio:16/10;display:block}
+.X .pic>svg{background:none!important}
+.X .one{font-size:clamp(20px,1.7vw,25px);line-height:1.3;font-weight:550}
+.X .go{display:inline-block;font-weight:700;padding:10px 18px;background:var(--ci);color:var(--c)}
+.X .big{font-weight:750;letter-spacing:-.05em;line-height:1.04;white-space:nowrap;width:fit-content;display:block}
+.X1,.X2{display:grid;grid-template-columns:7fr 5fr;grid-template-rows:auto 1fr;gap:20px 48px}
+.X1 header,.X2 header{grid-column:1/-1}
+.X1 .names,.X1 .side,.X2 .side{align-self:center}
+.X1 .big{font-size:clamp(34px,min(6vw,8.9vh),98px);position:relative;padding:0 .1em .06em;margin-left:-.1em}
+.X1 .big span{opacity:.36}
+.X1 .big::after{content:attr(data-n)/"";position:absolute;left:.1em;top:0;clip-path:inset(-10% calc(100% - var(--p)) -10% 0)}
+.X1 .big[aria-current=true]{background:var(--ci);color:var(--c)}
+.X .two{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:20px 0}
+.X2{grid-template-columns:1fr 1fr;min-height:100dvh}
+.X2 .left{display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.X2 .big{font-size:clamp(32px,min(4.9vw,6.5vh),78px);opacity:.5;transition:opacity .2s}
+.X2 .big:hover{opacity:.8}.X2 .big[aria-current=true]{opacity:1}
+.X2 .side .pic{aspect-ratio:auto;height:min(calc(100dvh - 190px),50vw)}
+.X2 .cap{min-height:168px;max-width:56ch}.X2 .cap p{margin-bottom:10px}
+.X3 .grp{display:grid;grid-template-columns:minmax(110px,1.4fr) 10fr;gap:0 24px;margin-top:34px}
+.X3 .grp h2{font-size:20px;letter-spacing:0;padding-top:.75em}
+.X3 .row{display:grid;grid-template-columns:6fr 4.6fr;gap:24px;align-items:center;width:100%;opacity:.62;transition:opacity .2s}
+.X3 .row:hover,.X3 .row[aria-current=true]{opacity:1}
+.X3 .big{font-size:clamp(34px,min(4.7vw,7.2vh),76px)}
+.X3 .row span:last-child{line-height:1.35;font-weight:550}
+.X3 .open{display:grid;grid-template-columns:6fr 4.6fr;gap:24px;padding:18px 0 44px}
+.X4{padding-top:0}
+.X4 header{padding-top:28px}
+.X4 .body{display:grid;grid-template-columns:5fr 6fr;gap:48px}
+.X4 .idx{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;gap:8px;padding-bottom:60px}
+.X4 .idx .big{font-size:24px;letter-spacing:-.025em;opacity:.66;transition:font-size .35s cubic-bezier(.2,.7,.2,1),opacity .35s}
+.X4 .idx .big:hover{opacity:1}.X4 .idx .big[aria-current=true]{font-size:clamp(36px,4.5vw,84px);letter-spacing:-.05em;opacity:1}
+.X4 .idx p{font-size:16px;line-height:1.35;max-width:44ch;margin:1px 0 6px}
+.X4 section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:40px 0 70px;scroll-margin:0}
+.X4 section .pic{max-height:42vh}.X4 section .pic img{object-position:top}
+.X4 section .one{margin-top:22px}
+.X4 section h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.XP h2.big{font-size:min(9.8vw,176px);margin:26px 0 30px -.04em}
+.XP .cols{display:grid;grid-template-columns:7fr 5fr;gap:32px 48px}
+.XP .nx{margin-top:90px}.XP .nx .big{font-size:min(7vw,110px);opacity:.6}.XP .nx .big:hover{opacity:1}
+@media(max-width:800px){
+ .X1,.X2,.X4 .body,.XP .cols,.X3 .grp,.X3 .open{grid-template-columns:minmax(0,1fr)}
+ .X3 .grp{margin-top:22px}
+ .X1,.X2{align-content:start}.X1 .names{align-self:start}
+ .X1 .big,.X2 .big{font-size:min(10.4vw,44px)}
+ .X1 .side,.X2 .side{padding:16px 0 28px}.X2 .side .pic{height:74vw}.X2 .left{display:block}.X2 .cap{min-height:0;margin-top:14px}
+ .X3 .row{grid-template-columns:1fr;gap:4px;margin-bottom:18px}.X3 .big{font-size:min(9.6vw,42px)}
+ .X3 .open{padding-top:0}
+ /* on a phone the list sits once at the top, active projects only */
+ .X4 .idx{position:static;height:auto;padding:28px 0 0;gap:14px}.X4 .idx div:not(:has(p)){display:none}
+ .X4 .idx .big,.X4 .idx .big[aria-current=true]{font-size:22px;letter-spacing:-.025em;opacity:1}.X4 .body{gap:12px}
+ .X4 section{justify-content:start;min-height:0}
+ .X4 section h2{position:static;width:auto;height:auto;clip-path:none;font-size:min(10.4vw,46px);margin-bottom:18px}
+}
+
+/* ---------- switcher: not part of any design ---------- */
+#sw{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;background:#000;color:#fff;border:2px solid #fff;border-radius:99px;font:600 15px system-ui;box-shadow:0 6px 24px rgb(0 0 0/.35)}
+#sw button{padding:12px 18px;font-size:18px}#sw span{min-width:128px;text-align:center}
+
+@media(max-width:800px){
+ .A .it,.A .it.m,.A .it.l{grid-column:1/-1}.A .it.l .pic{aspect-ratio:4/3}.A .detail{grid-template-columns:1fr}
+ .B .cols{grid-template-columns:1fr}.B .c-Idea{order:9}.B .c-Building .cards{grid-template-columns:1fr}
+ .C header,.C .open{grid-template-columns:1fr}.C header p{justify-self:start}.C .chart{--nm:0px}
+ .C .months span{padding:6px 0;text-align:center;font-size:16px}
+ .C .row>button{grid-template-columns:1fr;padding-top:14px}.C .nm{padding-bottom:6px}.C .track{height:40px}.C .span{top:8px;bottom:8px}
+ .D{grid-template-columns:1fr;align-content:start}.D .names{align-self:start}.D .names button{font-size:min(10.6vw,44px)}.D .side{padding:16px 0 28px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="sw" role="group" aria-label="Prototype switcher"><button aria-label="Previous look">←</button><span aria-live="polite"></span><button aria-label="Next look">→</button></div>
+<script>
+// Facts come from the GitHub repos. Statuses, milestones and wording are drafts for the Owner to correct.
+const gh='https://github.com/ankitKh-stack/';
+const P=[
+{id:'sb',name:'Second Brain',status:'Building',from:'2026-11-15',to:'2026-12-24',c:'#0f3d3a',ci:'#dff5ee',
+ line:'Catches half-formed thoughts in seconds, keeps your exact words and links them to what you already think.',
+ why:'Ideas vanish before they are written down, and notes apps never tell you how two of them connect.',
+ hard:'A cheap model files each thought by itself, and a stronger one reviews its work afterwards.',
+ ms:[['Capture and link ideas',1],['Open it on a phone',1],['File thoughts automatically',1],['Track commitments and habits',1],['Map every idea',1],['Send to Notion and Google',0],['Open it to other people',0]],next:'Finish sending ideas to Notion and Google.',tech:'Python, Flask, Postgres, Claude'},
+{id:'afk',name:'AFKeyboard',status:'Building',from:'2026-12-06',to:'2026-12-22',c:'#23282d',ci:'#ffe3d4',img:'afk-dark.jpg',alt:'Mockup of the AFKeyboard window while it listens, showing a Right Alt key with an orange light',
+ line:'Hold a key, talk, let go. Clean text appears at your cursor about 1.3 seconds later.',
+ why:'Dictation tools type every "um" and need fixing by hand.',
+ hard:'Everyone brings their own API keys, so no key ever ships inside the app.',
+ ms:[['Hold-to-talk on Windows',1],['Recover a failed dictation',1],['Publish in the Microsoft Store',0],['Daily use on Android',0]],next:'Fix the double-tap that sometimes misses hands-free mode.',tech:'Windows, Kotlin, Deepgram, Groq',link:gh+'AFKeyboard'},
+{id:'wk',name:'Workout Tracker',status:'Shipped',from:'2026-10-30',to:'2026-12-23',c:'#1d4f91',ci:'#e4eefa',img:'wk-light.jpg',alt:'Design of three phone screens: workouts, nutrition and a meal breakdown',
+ line:'Logs sets, meals and progress on the phone, with no account and nothing uploaded.',
+ why:'Gym apps want an account and a subscription to store a list of numbers.',
+ hard:'Everything stays on the device, which means giving up sync.',
+ ms:[['Log workouts',1],['Log food and targets',1],['Scan barcodes',1],['Redesign every screen',1]],tech:'React Native, Expo, SQLite',link:gh+'workout-and-nutrition-tracker'},
+{id:'bs',name:'Backend Simulator',status:'Building',from:'2026-12-21',to:'2026-12-23',c:'#b3261e',ci:'#fff1ec',
+ plate:'<ol><li>Out of connections</li><li>100 queries, one page</li><li>Cache stampede</li><li>The last seat</li><li>Slow payments</li><li>Emails pile up</li><li>1M on-sale</li></ol>',
+ line:'Teaches you to predict how a backend fails as its traffic grows.',
+ why:'AI can write a backend, but someone still has to see where it will break.',
+ ms:[['Watch one server choke',1],['Eight failure stages',1],['Design review',1],['Sandbox',0]],next:'Build the sandbox.',tech:'TypeScript, Firebase'},
+{id:'apr',name:'Type-aware Repair',status:'Shipped',from:'2026-10-15',to:'2026-12-02',c:'#f0c419',ci:'#201a00',
+ plate:'<div class="big">146 of 150</div><div class="dots" aria-hidden="true">'+Array.from({length:150},(_,i)=>`<i${i>145?' class="miss"':''}></i>`).join('')+'</div><div class="sm">runs found a plausible patch</div>',
+ line:'Tests whether type clues help an AI model fix Python type errors.',
+ why:'Type errors are common, and a repair loop usually sees only the crash.',
+ hard:'No version clearly beat the baseline, and the report says so.',
+ ms:[['Build the repair pipeline',1],['Run 150 trials',1],['Publish the report',1]],tech:'Python',link:gh+'type-aware-apr'},
+{id:'sp',name:'Spotify for Claude',status:'Shipped',from:'2026-11-07',to:'2026-11-08',c:'#145c34',ci:'#d9fbe5',
+ plate:'<div class="big">“Make me a 20-song lo-fi focus playlist”</div>',
+ line:'Lets Claude Code play, search and organise your Spotify through 28 tools.',
+ why:'Changing the music meant leaving the work.',
+ ms:[['Playback control',1],['Playlists and library',1]],tech:'Python, MCP',link:gh+'MCPSpotify'},
+{id:'bt',name:'Book Tracker',status:'Paused',from:'2026-07-29',to:'2026-11-12',c:'#6b3550',ci:'#fbe6ee',
+ plate:'<div class="big">Type a title. Tap to keep it.</div>',
+ line:'Finds a book by title or ISBN and keeps it in a library on your phone.',
+ why:'A reading list should not need an account.',
+ ms:[['Search for books',1],['Save a library',1],['Track reading progress',0]],reason:'(You write this line.)',tech:'React Native, Expo, SQLite',link:gh+'book-tracker'},
+{id:'vc',name:'VisualCue',status:'Building',from:'2026-12-23',to:'2026-12-24',c:'#dfe4e8',ci:'#16202a',
+ plate:'<div class="big">You are looking at it.</div>',
+ line:'This site: what I have built, and how far along the rest is.',
+ why:'Finished work and work in progress usually live in two different places.',
+ ms:[['Decide what it does',1],['Choose a look',1],['Build it',0],['Launch',0]],next:'Pick one of these looks.',tech:'Astro',link:gh+'VisualCue'}];
+P[0].plate='<img src="img/sb-icon.png" alt="Second Brain icon" style="width:46%;height:auto;margin:auto">';
+
+const $=(s,r=document)=>r.querySelector(s), app=$('#app');
+const plate=p=>`<span class="pic" style="display:block"><span class="plate" style="display:block;--c:${p.c};--ci:${p.ci}">${p.img?`<img src="img/${p.img}" alt="${p.alt}">`:`<span class="in">${p.plate}</span>`}</span></span>`;
+const done=p=>p.ms.filter(m=>m[1]).length;
+const ms=p=>`<ul class="ms">${p.ms.map(m=>`<li class="${m[1]?'d':''}">${m[0]}<span class="sr">${m[1]?' (done)':' (not done)'}</span></li>`).join('')}</ul>`;
+const day=d=>new Date(d+'T12:00').toLocaleDateString('en',{day:'numeric',month:'short'});
+const now=p=>p.next?`<h3>Next step</h3><p>${p.next}</p>`:p.reason?`<h3>Why it is paused</h3><p>${p.reason}</p>`:'';
+const code=p=>p.link?`<a href="${p.link}">View the code</a>`:'The code is private';
+const links=`<a href="https://github.com/ankitKh-stack">GitHub</a>, <a href="#">LinkedIn</a>, <a href="#">Resume</a>`;
+const story=p=>`<h3>Why it exists</h3><p>${p.why}</p>${p.hard?`<h3>Hardest decision</h3><p>${p.hard}</p>`:''}`;
+const foot=p=>`<p style="margin-top:22px">${p.tech}. ${code(p)}. Last worked on ${day(p.to)}.</p>`;
+const by=id=>P.find(p=>p.id===id);
+
+const V={
+A:{name:'Gallery',draw(){
+  let f='All';
+  const list=()=>{
+    const s=P.filter(p=>f==='All'||p.status===f), order=['afk','wk','sb','apr','bs','sp','bt','vc'];
+    s.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+    app.innerHTML=`<div class="A"><header><h1>Ankit Kharel</h1><p>I build tools I want to use every day, mostly with AI inside them. ${links}</p></header>
+    <nav aria-label="Filter by status">${['All','Building','Shipped','Paused'].map(x=>`<button aria-pressed="${x===f}">${x}</button>`).join('')}</nav>
+    <div class="grid">${s.map((p,i)=>`<button class="it ${i===0?'l':i<3||i>5?'m':''}" data-id="${p.id}">${plate(p)}<h2>${p.name}</h2><p>${p.line}</p><span class="meta">${p.status}<span class="bar"><i style="width:${done(p)/p.ms.length*100}%"></i></span>${done(p)} of ${p.ms.length}</span></button>`).join('')}</div></div>`;
+    app.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{f=b.textContent;list()});
+    app.querySelectorAll('.it').forEach(b=>b.onclick=()=>show(by(b.dataset.id)));
+  };
+  const show=p=>{
+    app.innerHTML=`<div class="A"><button class="back">All projects</button><div class="detail"><div>${plate(p)}${story(p)}</div><div><h2>${p.name}</h2><p style="font-size:21px">${p.line}</p><h3>${p.status}, ${done(p)} of ${p.ms.length} milestones</h3>${ms(p)}${now(p)}${foot(p)}</div></div></div>`;
+    $('.back').onclick=list; $('.back').focus({preventScroll:true}); scrollTo(0,0);
+  };
+  list();
+}},
+B:{name:'Board',draw(){
+  app.innerHTML=`<div class="B"><header><h1>What Ankit Kharel is building</h1><p>${links}</p></header><div class="cols">${['Idea','Building','Shipped','Paused'].map(s=>{const l=P.filter(p=>p.status===s);
+   return `<section class="col c-${s}"><h2>${s}<span>${l.length}</span></h2><div class="cards">${l.map(p=>`<button class="card" data-id="${p.id}">${s==='Building'?plate(p):''}<span class="t"><b>${p.name}</b><span class="n">${p.next?'Next: '+p.next:p.line}</span><span class="segs" role="img" aria-label="${done(p)} of ${p.ms.length} milestones done">${p.ms.map(m=>`<i class="${m[1]?'d':''}"></i>`).join('')}</span></span></button>`).join('')||'<p>Nothing here yet.</p>'}</div></section>`}).join('')}</div><dialog aria-label="Project details"></dialog></div>`;
+  const d=$('dialog');
+  app.querySelectorAll('.card').forEach(b=>b.onclick=()=>{const p=by(b.dataset.id);
+    d.innerHTML=`<button class="close">Close</button><h2>${p.name}</h2><p style="margin-top:10px">${p.line}</p>${plate(p)}${now(p)}<h3>Milestones</h3>${ms(p)}${story(p)}${foot(p)}`;
+    $('.close',d).onclick=()=>d.close(); d.showModal(); d.scrollTop=0;});
+  d.onclick=e=>{if(e.target===d&&e.clientX<d.getBoundingClientRect().left)d.close()};
+}},
+C:{name:'Timeline',draw(){
+  let open='afk';
+  const S={Building:'#ff9d3c',Shipped:'#6fc3a5',Paused:'#8796a5'}, mo=['Jul','Aug','Sep','Oct','Nov','Dec'];
+  // each month is an equal sixth of the track
+  const x=d=>{const [y,m,dd]=d.split('-').map(Number);return (m-7+(dd-1)/new Date(y,m,0).getDate())/6*100};
+  const draw=()=>{
+    app.innerHTML=`<div class="C"><header><h1>Six months of building</h1><p>I am Ankit Kharel. Each bar runs from a project's first day to the last day I worked on it. ${links}</p></header><div class="chart"><div class="months" aria-hidden="true">${mo.map(m=>`<span>${m}</span>`).join('')}</div>
+    ${[...P].sort((a,b)=>b.to.localeCompare(a.to)||a.from.localeCompare(b.from)).map(p=>{const l=x(p.from),r=x(p.to);return `<div class="row"><button aria-expanded="${open===p.id}" data-id="${p.id}"><span class="nm">${p.name}</span><span class="track" style="--s:${S[p.status]}"><span class="span" style="left:min(${l}%,100% - 14px);width:${r-l}%"></span><span class="lab" style="right:${100-l}%">${p.status}, ${done(p)} of ${p.ms.length}</span></span></button>
+     ${open===p.id?`<div class="open"><div>${plate(p)}</div><div><p class="lead">${p.line}</p>${now(p)}<h3>Milestones</h3>${ms(p)}${p.hard?`<h3>Hardest decision</h3><p>${p.hard}</p>`:''}${foot(p)}</div></div>`:''}</div>`}).join('')}
+    <div class="key">${Object.entries(S).map(([k,v])=>`<span><i style="--s:${v}"></i>${k}</span>`).join('')}</div></div></div>`;
+    app.querySelectorAll('.row>button').forEach(b=>b.onclick=()=>{const id=b.dataset.id;open=open===id?'':id;draw();$(`[data-id=${id}]`).focus({preventScroll:true})});
+    // Book Tracker starts in July, so its label has no room on the left
+    app.querySelectorAll('.lab').forEach(l=>{if(l.getBoundingClientRect().left<l.parentNode.getBoundingClientRect().left){l.style.right='auto';l.style.left=l.previousElementSibling.style.left.match(/[\d.]+/)[0]+'%';l.style.color='#101a24'}});
+  };
+  draw();
+}},
+D:{name:'Index',draw(){
+  app.innerHTML=`<div class="D"><header><h1>Ankit Kharel builds useful software.</h1><p>${links}</p></header><ul class="names">${P.map(p=>`<li><button data-id="${p.id}">${p.name}</button></li>`).join('')}</ul><div class="side" aria-live="polite"></div></div>`;
+  const root=$('.D'),side=$('.side');
+  const pick=b=>{const p=by(b.dataset.id);
+    root.style.setProperty('--c',p.c);root.style.setProperty('--ci',p.ci);
+    app.querySelectorAll('.names button').forEach(n=>n.setAttribute('aria-current',n===b));
+    side.innerHTML=`${plate(p)}<p class="one">${p.line}</p><div class="two"><div><h3>${p.status}, ${done(p)} of ${p.ms.length}</h3>${ms(p)}</div><div>${now(p)||`<h3>Why it exists</h3><p>${p.why}</p>`}<p style="margin-top:14px">${code(p)}</p></div></div>`;
+    innerWidth<=800?b.parentNode.append(side):root.append(side);};
+  app.querySelectorAll('.names button').forEach(b=>{b.onclick=()=>pick(b);b.onfocus=()=>innerWidth>800&&pick(b);b.onmouseenter=()=>innerWidth>800&&pick(b)});
+  pick($('[data-id=afk]'));
+}}};
+
+// ---- round two: E posters, F transit lines, G bookshelf, H letter ----
+const commits={sb:371,afk:61,wk:74,bs:35,apr:60,sp:9,bt:5,vc:1};
+// One drawing per project, in its own two colours, made from what the project does.
+const art=(p,fit='xMidYMid slice')=>{
+  const a=p.ci, svg=s=>`<svg viewBox="0 0 400 400" preserveAspectRatio="${fit}" width="100%" height="100%" aria-hidden="true" style="background:${p.c};display:block">${s}</svg>`;
+  const R=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  if(p.id==='sb'){const n=[[200,190,46],[80,90,20],[320,80,28],[60,240,14],[340,250,20],[130,330,26],[270,350,14],[190,60,12],[370,160,10],[30,160,9],[240,290,9]];
+    return svg(n.slice(1).map(q=>`<path d="M200 190L${q[0]} ${q[1]}" stroke="${a}" stroke-width="4"/>`).join('')+`<path d="M80 90L190 60M320 80L370 160M130 330L60 240M340 250L270 350" stroke="${a}" stroke-width="4"/>`+n.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="${q[2]}" fill="${a}"/>`).join(''))}
+  if(p.id==='afk')return svg(`<rect x="85" y="60" width="230" height="250" rx="44" fill="#0d1013"/><rect x="104" y="74" width="192" height="196" rx="32" fill="#3b4149"/><circle cx="262" cy="108" r="13" fill="#ff6a2b"/><text x="126" y="246" font-family="Archivo" font-weight="700" font-size="31" fill="#fff">Right Alt</text>`+R(17,i=>{const h=[10,18,34,22,46,30,58,40,26,52,34,60,24,40,18,28,12][i];return `<rect x="${66+i*16}" y="${358-h/2}" width="8" height="${h}" rx="4" fill="${a}"/>`}));
+  if(p.id==='wk')return svg(R(7,i=>{const f=[.8,.35,.62,.2,1,.48,.1][i];return `<rect x="${22+i*52}" y="50" width="44" height="300" rx="22" fill="${a}" opacity=".2"/><rect x="${22+i*52}" y="${350-Math.max(44,300*f)}" width="44" height="${Math.max(44,300*f)}" rx="22" fill="${i===4?'#ffa759':a}"/>`}));
+  if(p.id==='bs')return svg(R(70,i=>{const r=Math.floor(i/10),c=i%10;return `<circle cx="${22+c*24+(r%2)*9}" cy="${62+r*46}" r="9" fill="${a}"/>`})+`<path d="M285 20V165M285 235V380" stroke="${a}" stroke-width="18"/><circle cx="325" cy="200" r="9" fill="${a}"/><circle cx="372" cy="200" r="9" fill="${a}"/>`);
+  if(p.id==='apr')return svg(R(150,i=>{const x=32+(i%12)*30.5,y=22+Math.floor(i/12)*29.5;return i>145?`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${a}" stroke-width="3.5"/>`:`<circle cx="${x}" cy="${y}" r="11" fill="${a}"/>`}));
+  if(p.id==='sp')return svg(R(20,i=>`<rect x="26" y="${18+i*18.4}" width="${[290,210,340,170,260,320,230,300,190,350,240,280,160,310,220,330,200,270,180,250][i]}" height="10" rx="5" fill="${a}"/>`));
+  if(p.id==='bt')return svg([[60,300,280,52],[84,246,240,46],[52,186,270,52],[96,140,220,38]].map((b,i)=>`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" fill="${a}" opacity="${[1,.75,.9,.6][i]}"/>`).join('')+`<rect x="236" y="70" width="30" height="100" fill="#ffb35c"/>`);
+  return svg(P.map((q,i)=>`<rect x="${38+(i%4)*84}" y="${120+Math.floor(i/4)*84}" width="72" height="72" fill="${q.id==='vc'?'#16202a':q.c}"/>`).join(''));
+};
+const pic=p=>p.img?plate(p):`<span class="pic" style="display:block;overflow:hidden">${art(p)}</span>`;
+
+V.E={name:'Posters',draw(){
+  const o=['afk','sb','wk','apr','bs','sp','bt','vc'].map(by), fs={sb:'23cqw',afk:'16.4cqw',wk:'21cqw',bs:'19cqw',apr:'19.5cqw',sp:'20cqw',bt:'23cqw',vc:'20cqw'};
+  app.innerHTML=`<div class="E"><header><h1>Ankit Kharel, eight projects</h1><p>${links}</p></header><div class="rail" tabindex="0" aria-label="Projects, scroll sideways">${o.map(p=>`<button class="poster" data-id="${p.id}" aria-expanded="false" style="--c:${p.c};--ci:${p.ci};--fs:${fs[p.id]}"></button>`).join('')}</div></div>`;
+  const front=(b,p)=>{b.innerHTML=`<span class="art">${art(p)}</span><h2>${p.name}</h2><span class="bill"><span>${p.line}</span><span>${p.status}, ${done(p)} of ${p.ms.length}</span></span>`;b.setAttribute('aria-expanded',false)};
+  const back=(b,p)=>{b.innerHTML=`<span class="back"><h2>${p.name}</h2>${ms(p)}${now(p)}${story(p)}${foot(p)}</span>`;b.setAttribute('aria-expanded',true)};
+  app.querySelectorAll('.poster').forEach(b=>{const p=by(b.dataset.id);front(b,p);b.onclick=e=>{if(e.target.closest('a'))return;b.getAttribute('aria-expanded')==='true'?front(b,p):back(b,p)}});
+  // a mouse wheel moves the row sideways, except over an open poster
+  $('.rail').addEventListener('wheel',e=>{if(!e.deltaX&&!e.target.closest('.back')){e.currentTarget.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+}};
+
+V.F={name:'Lines',draw(){
+  const wrap=(t,x)=>{const w=t.split(' ');if(t.length<17)return `<tspan x="${x}">${t}</tspan>`;let a='';while(w.length&&(a+w[0]).length<=t.length/2+2)a+=w.shift()+' ';return `<tspan x="${x}">${a.trim()}</tspan><tspan x="${x}" dy="16">${w.join(' ')}</tspan>`};
+  const L={sb:'#0b8f83',apr:'#d9a400',sp:'#2f9e44',wk:'#2468c9',bt:'#a3386f',bs:'#d6322a',vc:'#5c6b7a',afk:'#ef6c1a'};
+  const G=[['Python',['sb','apr','sp']],['TypeScript',['wk','bt','bs','vc']],['Kotlin',['afk']]];
+  const x0=20,x1=330,x2=1330,RH=96; let row=0,s='';
+  G.forEach(([g,ids])=>{const mid=(row+(ids.length-1)/2)*RH+62;
+    s+=`<text x="${x0}" y="${mid-(ids.length-1)*7-20}" class="nm" style="font-size:17px">${g}</text>`;
+    ids.forEach((id,k)=>{const p=by(id),y=row*RH+62,ys=mid+(k-(ids.length-1)/2)*14,n=p.ms.length,c=L[id],bend=Math.abs(y-ys);
+      const X=i=>x1+185+(x2-x1-185)*(n===1?1:i/(n-1)), last=done(p)-1;
+      // trunk, then a 45 degree bend out to the project's own row
+      const bx=x1-60-bend, head=`M${x0} ${ys}H${bx}L${bx+bend} ${y}`;
+      s+=`<g class="ln" tabindex="0" role="button" aria-label="${p.name}, ${p.status}, ${done(p)} of ${n} milestones" data-id="${id}">
+       <path d="M${x0} ${ys}H${bx}L${bx+bend} ${y}H${X(n-1)}" fill="none" stroke="transparent" style="stroke-width:44"/>
+       <path d="M${X(last)} ${y}H${X(n-1)}" stroke="${c}" stroke-width="11" opacity=".25"/><path d="${head}H${X(last)}" fill="none" stroke="${c}" stroke-width="11" stroke-linejoin="round"/>
+       <text x="${x1-46}" y="${y-14}" class="nm">${p.name}</text>
+       ${p.ms.map((m,i)=>`<circle cx="${X(i)}" cy="${y}" r="${i===last&&p.status==='Building'?14:9}" fill="${m[1]&&!(i===last&&p.status==='Building')?c:'#fff'}" stroke="${c}" stroke-width="5" ${m[1]?'':'stroke-opacity=".45"'}/>${i===last&&p.status==='Building'?`<circle cx="${X(i)}" cy="${y}" r="6" fill="${c}"/>`:''}<text x="${X(i)}" y="${y+32}" text-anchor="${i===n-1?'end':'middle'}" ${''}>${wrap(m[0],X(i)+(i===n-1?14:0))}</text>`).join('')}</g>`;
+      row++;});});
+  app.innerHTML=`<div class="F"><header><h1>Where everything has got to</h1><p>I am Ankit Kharel. Each line is a project and each stop is a milestone. The ringed stop is the last one reached. ${links}</p></header>
+   <svg viewBox="0 0 1370 ${row*RH+30}" role="group" aria-label="Project lines">${s}</svg>
+   <div class="vert">${P.map(p=>`<section style="--l:${L[p.id]}"><h2>${p.name}</h2><p style="margin-bottom:14px">${p.line}</p><ul>${p.ms.map(m=>`<li class="${m[1]?'d':''}">${m[0]}<span class="sr">${m[1]?' (done)':' (not done)'}</span></li>`).join('')}</ul>${p.next?`<p><b>Next:</b> ${p.next}</p>`:''}</section>`).join('')}</div><div class="panel" aria-live="polite"></div></div>`;
+  const pick=(id,scroll)=>{const p=by(id),el=$('.panel');el.style.setProperty('--l',L[id]);el.innerHTML=`<div>${pic(p)}</div><div><h2>${p.name}</h2><p>${p.line}</p>${foot(p)}</div><div>${now(p)}${story(p)}</div>`;if(scroll)el.scrollIntoView({behavior:'smooth',block:'nearest'})};
+  app.querySelectorAll('.ln').forEach(g=>{g.onclick=()=>pick(g.dataset.id,1);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g.dataset.id,1)}}});
+  pick('afk');
+}};
+
+V.G={name:'Shelf',draw(){
+  const o=['sb','wk','afk','bs','apr','sp','bt','vc'].map(by), H={sb:430,wk:380,afk:410,bs:440,apr:395,sp:345,bt:365,vc:320};
+  app.innerHTML=`<div class="G"><header><h1>Ankit Kharel's shelf</h1><p>Thicker books took more work. Colour rises up the spine as a project gets finished. ${links}</p></header>
+   <div class="shelf">${o.map(p=>{const w=Math.round(58+Math.sqrt(commits[p.id])*7.2),f=Math.min(54,w*.5,(H[p.id]-40)/(p.name.length*.56));return `<button class="bk" data-id="${p.id}" aria-expanded="false" aria-label="${p.name}, ${p.status}, ${done(p)} of ${p.ms.length} milestones" style="--w:${w}px;--h:${H[p.id]}px;--f:${f}px;--mw:${72+H[p.id]/16}%;--c:${p.c==='#0f3d3a'?'#0f7a70':p.c==='#23282d'?'#ef6c1a':p.id==='vc'?'#4f7fb0':p.c};--ci:${p.id==='afk'?'#1d0d02':p.id==='vc'?'#fff':p.ci};--p:${done(p)/p.ms.length*100}%"><i>${p.name}</i><i class="fill" aria-hidden="true">${p.name}</i></button>`}).join('')}</div><div class="open" aria-live="polite"></div></div>`;
+  const pick=b=>{const p=by(b.dataset.id);app.querySelectorAll('.bk').forEach(n=>n.setAttribute('aria-expanded',n===b));
+   $('.open').innerHTML=`<div>${pic(p)}</div><div><h2>${p.name}</h2><p>${p.line}</p>${foot(p)}</div><div><h3>${p.status}, ${done(p)} of ${p.ms.length}</h3>${ms(p)}${now(p)}</div>`};
+  app.querySelectorAll('.bk').forEach(b=>b.onclick=()=>{pick(b);if(innerWidth<=800)$('.open').scrollIntoView({behavior:'smooth'})});
+  pick($('.bk[data-id=afk]'));
+}};
+
+V.H={name:'Letter',draw(){
+  const b=(id,t)=>`<button data-id="${id}" aria-expanded="false"><span class="th">${art(by(id))}</span>${t}</button>`;
+  app.innerHTML=`<div class="H"><p class="t"><h1>I am Ankit Kharel, and I build software I want to use.</h1></p>
+  <p class="t">Right now I am building ${b('afk','AFKeyboard')}, which types what you say, and ${b('sb','a second brain')} that files my thoughts for me. I am also making ${b('bs','a simulator')} that shows how backends break, and ${b('vc','this site')}.</p>
+  <p class="t">I have finished ${b('wk','a workout tracker')} that keeps everything on your phone, ${b('sp','a Spotify remote')} for Claude, and ${b('apr','a study')} of how AI repairs Python.</p>
+  <p class="t">${b('bt','A book tracker')} is waiting its turn.</p><p class="sig">${links}</p></div>`.replace('<p class="t"><h1>','<div style="margin-bottom:.95em"><h1>').replace('</h1></p>','</h1></div>');
+  const all=app.querySelectorAll('p.t button');
+  all.forEach(x=>x.onclick=()=>{const was=x.getAttribute('aria-expanded')==='true';$('.H .open')?.remove();all.forEach(n=>n.setAttribute('aria-expanded',false));if(was)return;
+   const p=by(x.dataset.id);x.setAttribute('aria-expanded',true);
+   x.closest('p').insertAdjacentHTML('afterend',`<div class="open"><div>${pic(p)}</div><div><h3>${p.name}: ${p.status}, ${done(p)} of ${p.ms.length}</h3>${ms(p)}${now(p)}${foot(p)}</div></div>`)});
+}};
+
+// ---- round three: four ways to push D further ----
+const order=['afk','sb','bs','vc','wk','apr','sp','bt'].map(by);
+by('vc').next='Write the plan, then build it.';
+const wide=()=>innerWidth>800;
+const paint=(root,p)=>{root.style.setProperty('--c',p.c);root.style.setProperty('--ci',p.ci)};
+const shot=p=>p.img?plate(p):`<span class="pic">${art(p,'xMinYMid meet')}</span>`;
+const head=`<header><h1>Ankit Kharel builds useful software.</h1><p>${links}</p></header>`;
+const count=p=>`${p.status}, ${done(p)} of ${p.ms.length}`;
+const label=p=>`aria-label="${p.name}, ${count(p)} milestones"`;
+// Pointing previews a project. The short wait stops a passing mouse from changing it.
+const preview=(sel,pick,open)=>{let t;app.querySelectorAll(sel).forEach(b=>{
+  b.onmouseenter=()=>{if(wide()){clearTimeout(t);t=setTimeout(()=>b.isConnected&&pick(b),90)}};b.onmouseleave=()=>clearTimeout(t);
+  b.onfocus=()=>wide()&&pick(b);b.onclick=()=>{clearTimeout(t);wide()?open(b):pick(b)}})};
+const mark=(sel,b)=>app.querySelectorAll(sel).forEach(n=>n.setAttribute('aria-current',n===b));
+const projectPage=(p,home)=>{const n=order[(order.indexOf(p)+1)%order.length];
+  app.innerHTML=`<div class="X XP"><header><button class="go">All projects</button><p>${links}</p></header><h2 class="big">${p.name}</h2>
+   <div class="cols"><div>${shot(p)}</div><div><p class="one">${p.line}</p><h3>${count(p)}</h3>${ms(p)}${now(p)}</div><div>${story(p)}</div><div><h3>Made with</h3><p>${p.tech}</p><p style="margin-top:14px">${code(p)}. Last worked on ${day(p.to)}.</p></div></div>
+   <div class="nx"><p>Next project</p><button class="big">${n.name}</button></div></div>`;
+  paint($('.X'),p);scrollTo(0,0);$('.go').onclick=()=>home(p);$('.go').focus({preventScroll:true});$('.nx button').onclick=()=>projectPage(n,home)};
+
+V.D1={name:'Filling names',draw(start=order[0]){
+  app.innerHTML=`<div class="X X1">${head}<ul class="names">${order.map(p=>`<li><button class="big" data-id="${p.id}" data-n="${p.name}" ${label(p)} style="--p:${done(p)/p.ms.length*100}%"><span>${p.name}</span></button></li>`).join('')}</ul><div class="side" aria-live="polite"></div></div>`;
+  const root=$('.X'),side=$('.side'),open=b=>projectPage(by(b.dataset.id),q=>V.D1.draw(q));
+  const pick=b=>{const p=by(b.dataset.id);paint(root,p);mark('.names .big',b);
+    side.innerHTML=`${shot(p)}<p class="one" style="margin-top:22px">${p.line}</p><div class="two"><div><h3>${count(p)}</h3>${ms(p)}</div><div>${now(p)||`<h3>Why it exists</h3><p>${p.why}</p>`}</div></div><button class="go">Open project</button>`;
+    $('.go',side).onclick=()=>open(b);wide()?root.append(side):b.parentNode.append(side)};
+  preview('.names .big',pick,open);pick($(`[data-id=${start.id}]`));
+}};
+V.D2={name:'Big drawing',draw(start=order[0]){
+  app.innerHTML=`<div class="X X2">${head}<div class="left"><ul class="names">${order.map(p=>`<li><button class="big" data-id="${p.id}" ${label(p)}>${p.name}</button></li>`).join('')}</ul><div class="cap" aria-live="polite"></div></div><div class="side"></div></div>`;
+  const root=$('.X'),side=$('.side'),cap=$('.cap'),left=$('.left'),open=b=>projectPage(by(b.dataset.id),q=>V.D2.draw(q));
+  const pick=b=>{const p=by(b.dataset.id);paint(root,p);mark('.names .big',b);
+    side.innerHTML=`<span class="pic">${art(p,'xMidYMid meet')}</span>`;
+    cap.innerHTML=`<p class="one">${p.line}</p><p><b>${count(p)}.</b> ${p.next?'Next: '+p.next:p.reason?'Paused: '+p.reason:''}</p><button class="go">Open project</button>`;
+    $('.go',cap).onclick=()=>open(b);
+    if(wide()){left.append(cap);root.append(side)}else{b.parentNode.append(side);side.append(cap)}};
+  preview('.names .big',pick,open);pick($(`[data-id=${start.id}]`));
+}};
+V.D3={name:'Next steps',draw(){
+  let opened='';
+  app.innerHTML=`<div class="X X3">${head}${['Building','Shipped','Paused'].map(s=>`<section class="grp"><h2>${s}</h2><div>${order.filter(p=>p.status===s).map(p=>`<div><button class="row" data-id="${p.id}" aria-expanded="false"><span class="big">${p.name}</span><span>${p.next?`Next: ${p.next}`:p.line}</span></button></div>`).join('')}</div></section>`).join('')}</div>`;
+  const pick=b=>{if(opened&&opened!==b.dataset.id)return;paint($('.X'),by(b.dataset.id));mark('.row',b)};
+  const toggle=b=>{const p=by(b.dataset.id),was=opened===p.id;$('.open')?.remove();app.querySelectorAll('.row').forEach(n=>n.setAttribute('aria-expanded',false));opened=was?'':p.id;pick(b);if(was)return;
+    b.setAttribute('aria-expanded',true);b.insertAdjacentHTML('afterend',`<div class="open"><div>${shot(p)}<div style="margin-top:22px">${story(p)}</div></div><div>${p.next?`<p class="one">${p.line}</p>`:''}<h3>${count(p)}</h3>${ms(p)}${p.reason?now(p):''}${foot(p)}</div></div>`);
+    b.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  preview('.row',pick,toggle);app.querySelectorAll('.row').forEach(b=>{const c=b.onclick;b.onclick=()=>wide()?c():toggle(b)});
+  pick($('.row'));
+}};
+V.D4={name:'Scroll',draw(){
+  app.innerHTML=`<div class="X X4">${head}<div class="body"><nav class="idx" aria-label="Projects">${order.map(p=>`<div><button class="big" data-id="${p.id}">${p.name}</button>${p.next?`<p>Next: ${p.next}</p>`:''}</div>`).join('')}</nav><div>${order.map(p=>`<section id="s-${p.id}"><h2>${p.name}</h2>${shot(p)}<p class="one">${p.line}</p><div class="two"><div><h3>${count(p)}</h3>${ms(p)}</div><div>${now(p)}${story(p)}</div></div><p>${p.tech}. ${code(p)}. Last worked on ${day(p.to)}.</p></section>`).join('')}</div></div></div>`;
+  const root=$('.X'),pick=p=>{paint(root,p);mark('.idx .big',$(`.idx [data-id=${p.id}]`))};
+  // the project crossing the middle of the screen sets the colour
+  const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&pick(by(e.target.id.slice(2)))),{rootMargin:'-50% 0px -50% 0px'});
+  app.querySelectorAll('section').forEach(x=>io.observe(x));
+  app.querySelectorAll('.idx .big').forEach(b=>b.onclick=()=>$('#s-'+b.dataset.id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+  pick(order[0]);
+}};
+
+const keys=Object.keys(V).filter(k=>k[0]==='D'); // looks A to H still open with ?variant=A and so on
+let cur=(new URLSearchParams(location.search).get('variant')||'D4').toUpperCase(); if(!V[cur])cur='D1';
+const go=k=>{cur=k;try{history.replaceState(0,'','?variant='+k)}catch{} V[k].draw();$('#sw span').textContent=k+' ('+V[k].name+')';scrollTo(0,0)};
+const step=n=>go(keys[(keys.indexOf(cur)+n+keys.length)%keys.length]);
+const [prev,nxt]=document.querySelectorAll('#sw button'); prev.onclick=()=>step(-1); nxt.onclick=()=>step(1);
+addEventListener('keydown',e=>{if($('dialog[open]')||e.target.matches('input,textarea,[contenteditable]'))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+go(cur);
+</script>
+</body>
+</html>
