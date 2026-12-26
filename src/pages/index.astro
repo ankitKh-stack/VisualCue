@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import type { ImageMetadata } from 'astro';
+import { lastPush } from '../last-push';
 import '../styles.css';
 
 const [{ data: owner }] = await getCollection('owner');
@@ -25,7 +26,7 @@ const sections = await Promise.all(
     if (repoName && !data.showCodeLink && `${id} ${file}`.toLowerCase().includes(repoName)) {
       throw new Error(`${id}.yaml: rename this file or its picture; one of them contains the name of the private repo`);
     }
-    return { id, data, picture: await load() };
+    return { id, data, picture: await load(), pushed: data.repo && (await lastPush(`${id}.yaml`, data.repo, data.showCodeLink)) };
   }),
 );
 
@@ -56,7 +57,7 @@ const title = `${owner.name} | VisualCue`;
     </header>
     <main>
       {
-        sections.map(({ id, data, picture }) => (
+        sections.map(({ id, data, picture, pushed }) => (
           <section id={id} aria-labelledby={`${id}-name`} style={{ backgroundColor: data.background, color: data.text }}>
             <h2 id={`${id}-name`}>{data.name}</h2>
             {typeof picture === 'string' ? (
@@ -74,6 +75,14 @@ const title = `${owner.name} | VisualCue`;
             <p>
               Status: <strong>{data.status}</strong>
             </p>
+            {pushed && (
+              <p>
+                Last worked on{' '}
+                <time datetime={pushed.toISOString()}>
+                  {pushed.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}
+                </time>
+              </p>
+            )}
             {!!data.milestones?.length && (
               <>
                 <h3>Milestones</h3>

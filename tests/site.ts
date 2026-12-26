@@ -48,6 +48,14 @@ export const sampleProject = (overrides: Fields = {}): Fields => ({
   ...overrides,
 });
 
+// Keeps every sample build off the network: nothing listens at this address.
+const offline = {
+  GITHUB_API_URL: 'http://127.0.0.1:9',
+  GITHUB_TOKEN: '',
+  LAST_PUSH_KEY: '',
+  ASTRO_TELEMETRY_DISABLED: '1',
+};
+
 export async function buildSite({ projects, media, owner = sampleOwner, env }: Content) {
   // Playwright empties test-results at the start of every run.
   await mkdir(join(repo, 'test-results'), { recursive: true });
@@ -65,7 +73,7 @@ export async function buildSite({ projects, media, owner = sampleOwner, env }: C
   const child = spawn(
     process.execPath,
     [join(repo, 'node_modules/astro/bin/astro.mjs'), 'build', '--root', root, '--config', '../../astro.config.mjs'],
-    { cwd: repo, env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0', ASTRO_TELEMETRY_DISABLED: '1', ...env } },
+    { cwd: repo, env: { ...process.env, ...offline, NO_COLOR: '1', FORCE_COLOR: '0', ...env } },
   );
   let output = '';
   child.stdout.on('data', (chunk) => (output += chunk));
