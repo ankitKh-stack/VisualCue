@@ -1,0 +1,21 @@
+name: Type-aware Repair
+summary: Tests whether type clues help an AI model fix Python type errors.
+problem: Type errors are common, and a repair loop usually sees only the crash.
+hardestDecision: No version clearly beat the baseline, and the report says so.
+madeWith: Python
+status: Shipped
+order: 2
+milestones:
+  - name: Build the repair pipeline
+    done: true
+  - name: Run 150 trials
+    done: true
+  - name: Publish the report
+    done: true
+background: "#f0c419"
+text: "#201a00"
+picture:
+  file: type-aware-repair.svg
+  description: Drawing of 150 dots, one for each run. 146 are filled, for the runs that found a plausible patch, and 4 are hollow
+repo: ankitKh-stack/type-aware-apr
+showCodeLink: true
