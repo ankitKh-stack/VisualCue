@@ -13,6 +13,8 @@ type Fields = Record<string, unknown>;
 type Content = {
   /** Project files by name, without the extension. */
   projects: Record<string, Fields>;
+  /** Extra pictures and videos beside the Project files, by full name. `sample.svg` is always there. */
+  media?: Record<string, string>;
   owner?: Fields;
   /** Extra environment variables for the build. */
   env?: Record<string, string>;
@@ -24,19 +26,29 @@ export const sampleOwner = {
   github: 'https://github.com/sam-sample',
 };
 
+export const sampleSvg =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30" viewBox="0 0 40 30"><rect width="40" height="30"/></svg>';
+
 /** A valid Project. Override a field, or set it to undefined to leave it out. */
 export const sampleProject = (overrides: Fields = {}): Fields => ({
   name: 'Sample Project',
   summary: 'A sample for the tests.',
+  problem: 'There was nothing to test with.',
+  madeWith: 'Paper',
   status: 'Building',
+  order: 1,
+  nextStep: 'Ship the sample.',
   milestones: [
     { name: 'Plan it', done: true },
     { name: 'Ship it', done: false },
   ],
+  background: '#103050',
+  text: '#ffffff',
+  picture: { file: 'sample.svg', description: 'A sample drawing' },
   ...overrides,
 });
 
-export async function buildSite({ projects, owner = sampleOwner, env }: Content) {
+export async function buildSite({ projects, media, owner = sampleOwner, env }: Content) {
   // Playwright empties test-results at the start of every run.
   await mkdir(join(repo, 'test-results'), { recursive: true });
   const root = await mkdtemp(join(repo, 'test-results', 'site-'));
@@ -45,6 +57,9 @@ export async function buildSite({ projects, owner = sampleOwner, env }: Content)
   await writeFile(join(root, 'content', 'owner.yaml'), JSON.stringify(owner));
   for (const [file, fields] of Object.entries(projects)) {
     await writeFile(join(root, 'content', 'projects', `${file}.yaml`), JSON.stringify(fields));
+  }
+  for (const [file, body] of Object.entries({ 'sample.svg': sampleSvg, ...media })) {
+    await writeFile(join(root, 'content', 'projects', file), body);
   }
 
   const child = spawn(

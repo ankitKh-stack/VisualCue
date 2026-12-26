@@ -5,3 +5,17 @@ body {
   font-family: system-ui, sans-serif;
   line-height: 1.5;
 }
+
+section {
+  padding: 1rem;
+}
+
+section a {
+  color: inherit;
+}
+
+section :is(img, video) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}

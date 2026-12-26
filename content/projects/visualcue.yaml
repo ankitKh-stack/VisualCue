@@ -1,6 +1,9 @@
 name: VisualCue
 summary: "This site: what I have built, and how far along the rest is."
+problem: Finished work and work in progress usually live in two different places.
+madeWith: Astro
 status: Building # Idea, Building, Shipped or Paused
+order: 4 # Place among the Projects with the same Status
 milestones:
   - name: Decide what it does
     done: true
@@ -10,3 +13,12 @@ milestones:
     done: false
   - name: Launch
     done: false
+nextStep: Build it.
+background: "#dfe4e8" # Colours need the quotes
+text: "#16202a"
+picture:
+  file: visualcue.svg # Beside this file: a picture, a drawing (.svg) or a short video (.mp4 or .webm)
+  description: Drawing of eight squares, one in the colour of each Project on this site
+repo: ankitKh-stack/VisualCue
+showCodeLink: true # Without this line the page says the code is private
+# Optional: role, hardestDecision, liveLink, and pausedReason (required when Paused)

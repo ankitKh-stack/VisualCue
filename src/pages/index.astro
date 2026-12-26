@@ -1,9 +1,34 @@
 ---
 import { getCollection } from 'astro:content';
+import type { ImageMetadata } from 'astro';
 import '../styles.css';
 
 const [{ data: owner }] = await getCollection('owner');
-const projects = await getCollection('projects');
+const statusOrder = ['Building', 'Shipped', 'Paused', 'Idea'];
+const projects = (await getCollection('projects')).sort(
+  (a, b) =>
+    statusOrder.indexOf(a.data.status) - statusOrder.indexOf(b.data.status) ||
+    a.data.order - b.data.order ||
+    a.id.localeCompare(b.id),
+);
+// A video's default export is its address; a picture's also has its size.
+const media = import.meta.glob<string | ImageMetadata>('/content/projects/*.{svg,png,jpg,jpeg,webp,avif,gif,mp4,webm}', {
+  import: 'default',
+});
+const sections = await Promise.all(
+  projects.map(async ({ id, data }) => {
+    const { file } = data.picture;
+    const load = media[`/content/projects/${file}`];
+    if (!load) throw new Error(`${id}.yaml: picture.file: no picture or video named ${file} beside the Project file`);
+    // The section's address and the picture's file name are public.
+    const repoName = data.repo?.split('/')[1].toLowerCase();
+    if (repoName && !data.showCodeLink && `${id} ${file}`.toLowerCase().includes(repoName)) {
+      throw new Error(`${id}.yaml: rename this file or its picture; one of them contains the name of the private repo`);
+    }
+    return { id, data, picture: await load() };
+  }),
+);
+
 const title = `${owner.name} | VisualCue`;
 ---
 
@@ -31,17 +56,73 @@ const title = `${owner.name} | VisualCue`;
     </header>
     <main>
       {
-        projects.map(({ id, data }) => (
-          <section aria-labelledby={`${id}-name`}>
+        sections.map(({ id, data, picture }) => (
+          <section id={id} aria-labelledby={`${id}-name`} style={{ backgroundColor: data.background, color: data.text }}>
             <h2 id={`${id}-name`}>{data.name}</h2>
+            {typeof picture === 'string' ? (
+              <video src={picture} aria-label={data.picture.description} controls muted playsinline preload="metadata" />
+            ) : (
+              <img
+                src={picture.src}
+                width={picture.width}
+                height={picture.height}
+                alt={data.picture.description}
+                loading="lazy"
+              />
+            )}
             <p>{data.summary}</p>
-            <p>Status: <strong>{data.status}</strong></p>
-            <h3>Milestones</h3>
-            <ul>
-              {data.milestones.map((milestone) => (
-                <li>{milestone.done ? 'Done' : 'Not done'}: {milestone.name}</li>
-              ))}
-            </ul>
+            <p>
+              Status: <strong>{data.status}</strong>
+            </p>
+            {!!data.milestones?.length && (
+              <>
+                <h3>Milestones</h3>
+                <ul>
+                  {data.milestones.map((milestone) => (
+                    <li>
+                      {milestone.done ? 'Done' : 'Not done'}: {milestone.name}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {data.nextStep && ['Building', 'Idea'].includes(data.status) && (
+              <>
+                <h3>Next Step</h3>
+                <p>{data.nextStep}</p>
+              </>
+            )}
+            {data.status === 'Paused' && (
+              <>
+                <h3>Why it is paused</h3>
+                <p>{data.pausedReason}</p>
+              </>
+            )}
+            <h3>Why it exists</h3>
+            <p>{data.problem}</p>
+            {data.role && (
+              <>
+                <h3>My role</h3>
+                <p>{data.role}</p>
+              </>
+            )}
+            {data.hardestDecision && (
+              <>
+                <h3>Hardest decision</h3>
+                <p>{data.hardestDecision}</p>
+              </>
+            )}
+            <p>Made with: {data.madeWith}</p>
+            {data.liveLink && (
+              <p>
+                <a href={data.liveLink}>See it live</a>
+              </p>
+            )}
+            {data.repo && (
+              <p>
+                {data.showCodeLink ? <a href={`https://github.com/${data.repo}`}>View the code</a> : 'The code is private'}
+              </p>
+            )}
           </section>
         ))
       }
