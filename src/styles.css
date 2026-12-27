@@ -5,12 +5,13 @@
 }
 
 body {
+  --gutter: clamp(1rem, 2.6vw, 2.5rem);
   margin: 0;
-  padding: 0 clamp(1rem, 2.6vw, 2.5rem);
+  padding: 0 var(--gutter);
   background: var(--background);
   color: var(--text);
   font: 1.0625rem/1.5 'Schibsted Grotesk Variable', system-ui, sans-serif;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 h1,
@@ -159,6 +160,51 @@ section :is(img, video) {
 
 .milestones .done::before {
   border-width: 0.475em;
+}
+
+@media (width <= 800px) {
+  /* Only Projects being built have a Next Step here. With none, the whole list goes. */
+  nav:not(:has(p)),
+  nav li:not(:has(p)) {
+    display: none;
+  }
+
+  /* At least 44px high, to tap comfortably. */
+  a {
+    display: inline-block;
+    min-width: 2.75rem;
+    padding: 0.6875rem 0;
+  }
+
+  /* As high, but close to the Next Step below it. */
+  nav a {
+    padding: 1.125rem 0 0.25rem;
+    font-size: 1.375rem;
+  }
+
+  nav li + li {
+    margin-top: 0;
+  }
+
+  nav p {
+    margin-bottom: 0.25rem;
+  }
+
+  .facts {
+    align-items: baseline;
+  }
+
+  /* Taller than half the screen, so that even a short last Project crosses the middle and becomes current.
+     Reaches both edges, for when its colours are its own. */
+  section {
+    min-height: 60vh;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 2.5rem var(--gutter);
+  }
+
+  h2 {
+    font-size: min(10.4vw, 2.875rem);
+  }
 }
 
 @media (width > 800px) {
