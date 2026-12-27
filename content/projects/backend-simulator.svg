@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#b3261e"/>
+  <!-- Each row of ten dots is one dashed line with round ends -->
+  <path stroke="#fff1ec" stroke-width="18" stroke-linecap="round" stroke-dasharray="0 24" d="M22 62h220M31 108h220M22 154h220M31 200h220M22 246h220M31 292h220M22 338h220"/>
+  <path stroke="#fff1ec" stroke-width="18" d="M285 20V165M285 235V380"/>
+  <circle cx="325" cy="200" r="9" fill="#fff1ec"/>
+  <circle cx="372" cy="200" r="9" fill="#fff1ec"/>
+</svg>

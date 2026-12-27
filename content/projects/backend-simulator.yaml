@@ -1,0 +1,21 @@
+name: Backend Simulator
+summary: Teaches you to predict how a backend fails as its traffic grows.
+problem: AI can write a backend, but someone still has to see where it will break.
+madeWith: TypeScript, Firebase
+status: Building
+order: 3
+milestones:
+  - name: Watch one server choke
+    done: true
+  - name: Eight failure stages
+    done: true
+  - name: Design review
+    done: true
+  - name: Sandbox
+    done: false
+nextStep: Build the sandbox.
+background: "#b3261e"
+text: "#fff1ec"
+picture:
+  file: backend-simulator.svg
+  description: Drawing of a crowd of dots waiting at a narrow gap in a wall, with only two of them through it

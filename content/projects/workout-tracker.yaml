@@ -1,0 +1,23 @@
+name: Workout Tracker
+summary: Logs sets, meals and progress on the phone, with no account and nothing uploaded.
+problem: Gym apps want an account and a subscription to store a list of numbers.
+hardestDecision: Everything stays on the device, which means giving up sync.
+madeWith: React Native, Expo, SQLite
+status: Shipped
+order: 1
+milestones:
+  - name: Log workouts
+    done: true
+  - name: Log food and targets
+    done: true
+  - name: Scan barcodes
+    done: true
+  - name: Redesign every screen
+    done: true
+background: "#1d4f91"
+text: "#e4eefa"
+picture:
+  file: workout-tracker.jpg
+  description: "Design of three phone screens: workouts, nutrition and a meal breakdown"
+repo: ankitKh-stack/workout-and-nutrition-tracker
+showCodeLink: true

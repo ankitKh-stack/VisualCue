@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import type { ImageMetadata } from 'astro';
 import '@fontsource-variable/schibsted-grotesk';
+import { lastPush } from '../last-push';
 import '../styles.css';
 
 const [{ data: owner }] = await getCollection('owner');
@@ -26,7 +27,7 @@ const sections = await Promise.all(
     if (repoName && !data.showCodeLink && `${id} ${file}`.toLowerCase().includes(repoName)) {
       throw new Error(`${id}.yaml: rename this file or its picture; one of them contains the name of the private repo`);
     }
-    return { id, data, picture: await load() };
+    return { id, data, picture: await load(), pushed: data.repo && (await lastPush(`${id}.yaml`, data.repo, data.showCodeLink)) };
   }),
 );
 
@@ -73,7 +74,7 @@ const title = `${owner.name} | VisualCue`;
     </nav>
     <main>
       {
-        sections.map(({ id, data, picture }) => (
+        sections.map(({ id, data, picture, pushed }) => (
           <section id={id} tabindex="-1" aria-labelledby={`${id}-name`} style={colours(data)}>
             <h2 id={`${id}-name`}>{data.name}</h2>
             {typeof picture === 'string' ? (
@@ -145,6 +146,14 @@ const title = `${owner.name} | VisualCue`;
               {data.repo && (
                 <p>
                   {data.showCodeLink ? <a href={`https://github.com/${data.repo}`}>View the code</a> : 'The code is private'}
+                </p>
+              )}
+              {pushed && (
+                <p>
+                  Last worked on{' '}
+                  <time datetime={pushed.toISOString()}>
+                    {pushed.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}
+                  </time>
                 </p>
               )}
             </div>

@@ -1,0 +1,21 @@
+name: Book Tracker
+summary: Finds a book by title or ISBN and keeps it in a library on your phone.
+problem: A reading list should not need an account.
+madeWith: React Native, Expo, SQLite
+status: Paused
+order: 1
+milestones:
+  - name: Search for books
+    done: true
+  - name: Save a library
+    done: true
+  - name: Track reading progress
+    done: false
+pausedReason: On hold for now. # Placeholder until the Owner gives the real reason
+background: "#6b3550"
+text: "#fbe6ee"
+picture:
+  file: book-tracker.svg
+  description: Drawing of a stack of four books with an orange bookmark
+repo: ankitKh-stack/book-tracker
+showCodeLink: true

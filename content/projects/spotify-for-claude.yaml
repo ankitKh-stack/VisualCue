@@ -1,0 +1,18 @@
+name: Spotify for Claude
+summary: Lets Claude Code play, search and organise your Spotify through 28 tools.
+problem: Changing the music meant leaving the work.
+madeWith: Python, MCP
+status: Shipped
+order: 3
+milestones:
+  - name: Playback control
+    done: true
+  - name: Playlists and library
+    done: true
+background: "#145c34"
+text: "#d9fbe5"
+picture:
+  file: spotify-for-claude.svg
+  description: Drawing of 20 lines of different lengths, stacked like the songs in a playlist
+repo: ankitKh-stack/MCPSpotify
+showCodeLink: true
