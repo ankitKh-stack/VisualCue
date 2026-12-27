@@ -13,7 +13,7 @@ milestones:
     done: false
   - name: Launch
     done: false
-nextStep: Build it.
+nextStep: Finish the last checks, then share it.
 background: "#dfe4e8" # Colours need the quotes
 text: "#16202a"
 picture:
