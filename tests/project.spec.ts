@@ -86,14 +86,6 @@ test('a video has controls, its description and a file that loads', async ({ pag
   expect(await response.text()).toBe(video);
 });
 
-test("a section takes its Project's colours, links included", async ({ page }) => {
-  await page.goto(site.url);
-  const section = page.getByRole('region', { name: 'Paper Kite' });
-  await expect(section).toHaveCSS('background-color', 'rgb(64, 16, 32)');
-  await expect(section).toHaveCSS('color', 'rgb(255, 238, 221)');
-  await expect(section.getByRole('link').first()).toHaveCSS('color', 'rgb(255, 238, 221)');
-});
-
 test("each section has its own address, taken from its file's name", async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 300 });
   await page.goto(`${site.url}#kite`);

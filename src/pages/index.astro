@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import type { ImageMetadata } from 'astro';
+import '@fontsource-variable/schibsted-grotesk';
 import '../styles.css';
 
 const [{ data: owner }] = await getCollection('owner');
@@ -29,6 +30,10 @@ const sections = await Promise.all(
   }),
 );
 
+const colours = ({ background, text }: { background: string; text: string }) => ({
+  '--background': background,
+  '--text': text,
+});
 const title = `${owner.name} | VisualCue`;
 ---
 
@@ -44,7 +49,7 @@ const title = `${owner.name} | VisualCue`;
     <meta property="og:type" content="website" />
     <meta property="og:url" content={Astro.url} />
   </head>
-  <body>
+  <body style={sections.length ? colours(sections[0].data) : undefined}>
     <header>
       <h1>{owner.name}</h1>
       <p>{owner.line}</p>
@@ -54,10 +59,22 @@ const title = `${owner.name} | VisualCue`;
         {owner.resume && <li><a href={owner.resume}>Resume</a></li>}
       </ul>
     </header>
+    <nav aria-label="Projects">
+      <ol>
+        {
+          sections.map(({ id, data }) => (
+            <li>
+              <a href={`#${id}`}>{data.name}</a>
+              {data.status === 'Building' && <p>Next: {data.nextStep}</p>}
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
     <main>
       {
         sections.map(({ id, data, picture }) => (
-          <section id={id} aria-labelledby={`${id}-name`} style={{ backgroundColor: data.background, color: data.text }}>
+          <section id={id} tabindex="-1" aria-labelledby={`${id}-name`} style={colours(data)}>
             <h2 id={`${id}-name`}>{data.name}</h2>
             {typeof picture === 'string' ? (
               <video src={picture} aria-label={data.picture.description} controls muted playsinline preload="metadata" />
@@ -70,62 +87,102 @@ const title = `${owner.name} | VisualCue`;
                 loading="lazy"
               />
             )}
-            <p>{data.summary}</p>
-            <p>
-              Status: <strong>{data.status}</strong>
-            </p>
-            {!!data.milestones?.length && (
-              <>
-                <h3>Milestones</h3>
-                <ul>
-                  {data.milestones.map((milestone) => (
-                    <li>
-                      {milestone.done ? 'Done' : 'Not done'}: {milestone.name}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-            {data.nextStep && ['Building', 'Idea'].includes(data.status) && (
-              <>
-                <h3>Next Step</h3>
-                <p>{data.nextStep}</p>
-              </>
-            )}
-            {data.status === 'Paused' && (
-              <>
-                <h3>Why it is paused</h3>
-                <p>{data.pausedReason}</p>
-              </>
-            )}
-            <h3>Why it exists</h3>
-            <p>{data.problem}</p>
-            {data.role && (
-              <>
-                <h3>My role</h3>
-                <p>{data.role}</p>
-              </>
-            )}
-            {data.hardestDecision && (
-              <>
-                <h3>Hardest decision</h3>
-                <p>{data.hardestDecision}</p>
-              </>
-            )}
-            <p>Made with: {data.madeWith}</p>
-            {data.liveLink && (
-              <p>
-                <a href={data.liveLink}>See it live</a>
-              </p>
-            )}
-            {data.repo && (
-              <p>
-                {data.showCodeLink ? <a href={`https://github.com/${data.repo}`}>View the code</a> : 'The code is private'}
-              </p>
-            )}
+            <p class="summary">{data.summary}</p>
+            <div class="columns">
+              <div>
+                <h3>
+                  <span>{data.status}</span>
+                  {!!data.milestones?.length &&
+                    `, ${data.milestones.filter(({ done }) => done).length} of ${data.milestones.length} Milestones done`}
+                </h3>
+                {!!data.milestones?.length && (
+                  <ul class="milestones">
+                    {data.milestones.map(({ name, done }) => (
+                      <li class:list={{ done }}>
+                        <span class="unseen">{done ? 'Done' : 'Not done'}: </span>
+                        {name}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <div>
+                {data.nextStep && ['Building', 'Idea'].includes(data.status) && (
+                  <>
+                    <h3>Next Step</h3>
+                    <p>{data.nextStep}</p>
+                  </>
+                )}
+                {data.status === 'Paused' && (
+                  <>
+                    <h3>Why it is paused</h3>
+                    <p>{data.pausedReason}</p>
+                  </>
+                )}
+                <h3>Why it exists</h3>
+                <p>{data.problem}</p>
+                {data.role && (
+                  <>
+                    <h3>My role</h3>
+                    <p>{data.role}</p>
+                  </>
+                )}
+                {data.hardestDecision && (
+                  <>
+                    <h3>Hardest decision</h3>
+                    <p>{data.hardestDecision}</p>
+                  </>
+                )}
+              </div>
+            </div>
+            <div class="facts">
+              <p>Made with: {data.madeWith}</p>
+              {data.liveLink && (
+                <p>
+                  <a href={data.liveLink}>See it live</a>
+                </p>
+              )}
+              {data.repo && (
+                <p>
+                  {data.showCodeLink ? <a href={`https://github.com/${data.repo}`}>View the code</a> : 'The code is private'}
+                </p>
+              )}
+            </div>
           </section>
         ))
       }
     </main>
+    <script>
+      const sections = [...document.querySelectorAll<HTMLElement>('main section')];
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('nav a')];
+      let current: number;
+
+      // The Project crossing the middle of the screen is current.
+      function update() {
+        const below = sections.findIndex((section) => section.getBoundingClientRect().top > innerHeight / 2);
+        const index = Math.max(0, (below < 0 ? sections.length : below) - 1);
+        if (index === current || !sections.length) return;
+        current = index;
+        document.body.style.cssText = sections[index].style.cssText;
+        links.forEach((link, i) => (i === index ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current')));
+      }
+
+      document.documentElement.classList.add('scripted');
+      addEventListener('scroll', update, { passive: true });
+      addEventListener('resize', update);
+      update();
+
+      // Not CSS smooth scrolling: Chrome drops a second click made while the page is still moving.
+      links.forEach((link, i) =>
+        link.addEventListener('click', (event) => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          history.pushState(null, '', link.hash);
+          sections[i].focus({ preventScroll: true });
+          const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          sections[i].scrollIntoView({ behavior: still ? 'instant' : 'smooth' });
+        }),
+      );
+    </script>
   </body>
 </html>

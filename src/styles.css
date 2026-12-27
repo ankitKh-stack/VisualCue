@@ -1,21 +1,234 @@
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
 body {
-  max-width: 40rem;
-  margin: 2rem auto;
-  padding: 0 1rem;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  margin: 0;
+  padding: 0 clamp(1rem, 2.6vw, 2.5rem);
+  background: var(--background);
+  color: var(--text);
+  font: 1.0625rem/1.5 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  padding: 1.75rem 0 1rem;
+  font-weight: 550;
+}
+
+header ul,
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+nav li + li {
+  margin-top: 0.5rem;
+}
+
+nav a {
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+nav p {
+  margin-bottom: 0.875rem;
+  font-size: 1rem;
+  line-height: 1.35;
 }
 
 section {
-  padding: 1rem;
+  position: relative;
+  padding: 2.5rem 0;
+  background: var(--background);
+  color: var(--text);
 }
 
-section a {
+/* Focused only so that the keyboard carries on from here after a name is chosen. */
+section:focus {
+  outline: none;
+}
+
+/* With scripts the whole page takes the current Project's colours, so its sections have none of their own. */
+.scripted section {
+  background: none;
   color: inherit;
+}
+
+h2 {
+  margin-bottom: 1rem;
+  font-size: 2.25rem;
+  letter-spacing: -0.05em;
+  line-height: 1.04;
+}
+
+h3 {
+  margin-bottom: 0.375rem;
+  line-height: 1.2;
+}
+
+p + h3 {
+  margin-top: 1.25rem;
 }
 
 section :is(img, video) {
   display: block;
-  max-width: 100%;
+  width: 100%;
   height: auto;
+  max-height: 42vh;
+  object-fit: contain;
+  object-position: left;
+}
+
+.summary {
+  margin-top: 1.25rem;
+  font-size: clamp(1.25rem, 1.7vw, 1.5625rem);
+  font-weight: 550;
+  line-height: 1.3;
+}
+
+.columns {
+  display: grid;
+  gap: 1.5rem;
+  margin: 1.25rem 0;
+}
+
+.milestones li {
+  position: relative;
+  margin: 0.35em 0;
+  padding-left: 1.7em;
+}
+
+.milestones li::before {
+  content: '';
+  position: absolute;
+  top: 0.3em;
+  left: 0;
+  width: 0.95em;
+  height: 0.95em;
+  border: 2px solid;
+  border-radius: 50%;
+}
+
+.milestones .done::before {
+  border-width: 0.475em;
+}
+
+@media (width > 800px) {
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: 3rem;
+  }
+
+  header {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  /* Shorter than the screen by the header's height, so the whole list also shows before any scrolling. */
+  nav {
+    position: sticky;
+    top: 2.25rem;
+    display: flex;
+    align-self: start;
+    height: calc(100vh - 4.5rem);
+    /* Only a very short window needs to scroll the list. The padding keeps focus marks from being cut off. */
+    overflow-y: auto;
+    margin-left: -0.5rem;
+    padding: 0.5rem;
+  }
+
+  nav ol {
+    margin: auto 0;
+  }
+
+  nav p {
+    max-width: 44ch;
+  }
+
+  nav [aria-current] {
+    font-size: clamp(2.25rem, min(4.5vw, 10vh), 5.25rem);
+    letter-spacing: -0.05em;
+  }
+
+  section {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  /* The list shows the current name. */
+  .scripted h2 {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    transition:
+      background-color 0.35s,
+      color 0.35s;
+  }
+
+  nav a {
+    transition: font-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
 }
