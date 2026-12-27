@@ -10,9 +10,9 @@ milestones:
   - name: Choose a look
     done: true
   - name: Build it
-    done: false
+    done: true
   - name: Launch
-    done: false
+    done: true
 nextStep: Finish the last checks, then share it.
 background: "#dfe4e8" # Colours need the quotes
 text: "#16202a"
