@@ -1,10 +1,11 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { statuses } from './statuses';
 
 const owner = defineCollection({
   loader: glob({ base: './content', pattern: 'owner.yaml' }),
-  schema: z.object({
+  schema: z.strictObject({
     name: z.string(),
     line: z.string(),
     github: z.url(),
@@ -42,7 +43,7 @@ const projects = defineCollection({
       summary: text,
       problem: text,
       madeWith: text,
-      status: z.enum(['Idea', 'Building', 'Shipped', 'Paused']),
+      status: z.enum(statuses),
       order: z.number(),
       milestones: z.array(z.strictObject({ name: text, done: z.boolean() })).nullish(),
       nextStep: optionalText,

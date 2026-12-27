@@ -4,6 +4,10 @@ Every build asks GitHub when each Project's `repo` was last pushed to. The site 
 
 Public repos need no setup if their Project file has `showCodeLink: true`. Private repos need the key below. Without it, or once it expires, those Projects show no date, the build log says which Project files are affected, and the site still publishes.
 
+**This repo is public, so anyone can read the `repo` line in a Project file**, even though the site and the build log never show it. If a private repo's name must stay secret, leave `repo` out: its Project then shows no date. Deleting the line later does not remove it from the history on GitHub.
+
+If you rename or move a repo, its date keeps working. Still update `repo` in the Project file, because the build keeps only the name written there off the site.
+
 ## Create the key
 
 1. On GitHub, open your profile picture > **Settings** > **Developer settings** > **Personal access tokens** > **Fine-grained tokens** > **Generate new token**.

@@ -1,12 +1,11 @@
-import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { sampleProject, useSite } from './site.ts';
+import { expectNowhere, sampleProject, useSite } from './site.ts';
 
 const site = useSite({
   projects: {
     open: sampleProject({ name: 'Open', repo: 'sam-sample/open-kite', showCodeLink: true }),
-    closed: sampleProject({ name: 'Closed', repo: 'sam-sample/Hidden_Kite' }),
+    // Its summary only resembles the repo name, which is fine.
+    closed: sampleProject({ name: 'Closed', summary: 'A hidden kite, or hidden-kite.', repo: 'sam-sample/Hidden_Kite' }),
     none: sampleProject({ name: 'No repo' }),
   },
 });
@@ -30,12 +29,5 @@ test('a Project without a repo says nothing about code', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'No repo' }).getByText(/code/i)).toHaveCount(0);
 });
 
-test('the repo name of a private Project is nowhere in the built files or the build log', async () => {
-  expect(site.output).not.toMatch(/hidden_kite/i);
-  const files = await readdir(site.dist, { recursive: true, withFileTypes: true });
-  expect(files.some((file) => file.name === 'index.html')).toBe(true);
-  for (const file of files) {
-    expect(file.name).not.toMatch(/hidden_kite/i);
-    if (file.isFile()) expect(await readFile(join(file.parentPath, file.name), 'latin1')).not.toMatch(/hidden_kite/i);
-  }
-});
+test('the repo name of a private Project is nowhere in the built files or the build log', () =>
+  expectNowhere(site, /hidden_kite/i));

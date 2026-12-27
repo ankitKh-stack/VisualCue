@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectColours, list, rgb } from './page.ts';
 import { sampleProject, useSite } from './site.ts';
 
 test.use({ viewport: { width: 1280, height: 680 } });
@@ -25,13 +26,9 @@ const site = useSite({
   projects: Object.fromEntries(all.map(({ id, ...fields }, order) => [id, sampleProject({ ...fields, order })])),
 });
 
-const list = (page: Page) => page.getByRole('navigation', { name: 'Projects' });
-const rgb = (hex: string) => `rgb(${[1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)).join(', ')})`;
-
-async function expectCurrent(page: Page, { name, background, text }: (typeof all)[number]) {
-  await expect(list(page).locator('[aria-current]')).toHaveText([name]);
-  await expect(page.locator('body')).toHaveCSS('background-color', rgb(background));
-  await expect(page.locator('body')).toHaveCSS('color', rgb(text));
+async function expectCurrent(page: Page, project: (typeof all)[number]) {
+  await expect(list(page).locator('[aria-current]')).toHaveText([project.name]);
+  await expectColours(page, project);
 }
 
 test('the list names every Project, with the Next Step under each one being built', async ({ page }) => {
@@ -87,6 +84,21 @@ test('the whole list and every Next Step fit on one screen, whichever Project is
     await page.goto(`${site.url}#${project.id}`);
     await expectCurrent(page, project);
     await expectAllOnScreen();
+  }
+});
+
+test('in a window too short for the whole list, the current name stays visible in it', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 }); // a phone on its side
+  await page.goto(site.url);
+  // Down past every Project, then back up.
+  for (const project of [...all, all[3], all[0]]) {
+    const section = page.getByRole('region', { name: project.name });
+    await section.evaluate((element) => element.scrollIntoView({ behavior: 'instant' }));
+    await expectCurrent(page, project);
+    await page.evaluate(() => Promise.all(document.getAnimations().map(({ finished }) => finished)));
+    await expect(list(page).getByRole('link', { name: project.name })).toBeInViewport({ ratio: 1 });
+    // Only the list moved.
+    expect(Math.abs((await section.boundingBox())!.y)).toBeLessThan(1);
   }
 });
 

@@ -1,11 +1,11 @@
 // Builds the whole site from sample content and serves it the way GitHub Pages does.
 // Each build has its own folder and port, so test files and worktrees can run at the same time.
 import { spawn } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname, join, resolve, sep } from 'node:path';
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 const repo = resolve(import.meta.dirname, '..');
 
@@ -80,6 +80,17 @@ export async function buildSite({ projects, media, owner = sampleOwner, env }: C
   child.stderr.on('data', (chunk) => (output += chunk));
   const code = await new Promise((done, fail) => child.on('close', done).on('error', fail));
   return { ok: code === 0, output, dist: join(root, 'dist') };
+}
+
+/** Checks the build log, and the name and contents of every built file. */
+export async function expectNowhere(site: { dist: string; output: string }, secret: RegExp) {
+  expect(site.output).not.toMatch(secret);
+  const files = await readdir(site.dist, { recursive: true, withFileTypes: true });
+  expect(files.some((file) => file.name === 'index.html')).toBe(true);
+  for (const file of files) {
+    expect(file.name).not.toMatch(secret);
+    if (file.isFile()) expect(await readFile(join(file.parentPath, file.name), 'latin1')).not.toMatch(secret);
+  }
 }
 
 const types: Record<string, string> = {

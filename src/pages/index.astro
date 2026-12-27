@@ -3,13 +3,13 @@ import { getCollection } from 'astro:content';
 import type { ImageMetadata } from 'astro';
 import '@fontsource-variable/schibsted-grotesk';
 import { lastPush } from '../last-push';
+import { statuses } from '../statuses';
 import '../styles.css';
 
 const [{ data: owner }] = await getCollection('owner');
-const statusOrder = ['Building', 'Shipped', 'Paused', 'Idea'];
 const projects = (await getCollection('projects')).sort(
   (a, b) =>
-    statusOrder.indexOf(a.data.status) - statusOrder.indexOf(b.data.status) ||
+    statuses.indexOf(a.data.status) - statuses.indexOf(b.data.status) ||
     a.data.order - b.data.order ||
     a.id.localeCompare(b.id),
 );
@@ -21,12 +21,7 @@ const sections = await Promise.all(
   projects.map(async ({ id, data }) => {
     const { file } = data.picture;
     const load = media[`/content/projects/${file}`];
-    if (!load) throw new Error(`${id}.yaml: picture.file: no picture or video named ${file} beside the Project file`);
-    // The section's address and the picture's file name are public.
-    const repoName = data.repo?.split('/')[1].toLowerCase();
-    if (repoName && !data.showCodeLink && `${id} ${file}`.toLowerCase().includes(repoName)) {
-      throw new Error(`${id}.yaml: rename this file or its picture; one of them contains the name of the private repo`);
-    }
+    if (!load) throw new Error(`${id}.yaml: picture.file: no picture or video with this name beside the Project file`);
     return { id, data, picture: await load(), pushed: data.repo && (await lastPush(`${id}.yaml`, data.repo, data.showCodeLink)) };
   }),
 );
@@ -175,6 +170,15 @@ const title = `${owner.name} | VisualCue`;
         document.body.style.cssText = sections[index].style.cssText;
         links.forEach((link, i) => (i === index ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current')));
       }
+
+      // In a window too short for the whole list, only the list scrolls, to keep the current name in view.
+      // Watching sizes also follows the names while they grow and shrink.
+      const nav = document.querySelector('nav')!;
+      const watcher = new ResizeObserver(() => {
+        const name = links[current]?.getBoundingClientRect();
+        if (name) nav.scrollTop += (name.top + name.bottom) / 2 - nav.getBoundingClientRect().top - nav.clientHeight / 2;
+      });
+      [nav, ...nav.querySelectorAll('li')].forEach((element) => watcher.observe(element));
 
       document.documentElement.classList.add('scripted');
       addEventListener('scroll', update, { passive: true });

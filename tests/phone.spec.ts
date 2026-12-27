@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { expectColours, list, rgb } from './page.ts';
 import { sampleProject, useSite } from './site.ts';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -16,14 +17,6 @@ const projects = (some: typeof all) =>
   Object.fromEntries(some.map(({ id, ...fields }, order) => [id, sampleProject({ nextStep: undefined, ...fields, order })]));
 const media = { 'flat.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="40" viewBox="0 0 400 40"><rect width="400" height="40"/></svg>' };
 const site = useSite({ projects: projects(all), media });
-
-const list = (page: Page) => page.getByRole('navigation', { name: 'Projects' });
-const rgb = (hex: string) => `rgb(${[1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)).join(', ')})`;
-
-async function expectColours(page: Page, { background, text }: (typeof all)[number]) {
-  await expect(page.locator('body')).toHaveCSS('background-color', rgb(background));
-  await expect(page.locator('body')).toHaveCSS('color', rgb(text));
-}
 
 test('the page opens with only the Projects being built and their Next Steps, once', async ({ page }) => {
   await page.goto(site.url);

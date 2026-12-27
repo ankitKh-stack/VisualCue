@@ -13,13 +13,23 @@ export async function lastPush(projectFile: string, repo: string, isPublic: bool
   const key = (!isPublic && LAST_PUSH_KEY?.trim()) || GITHUB_TOKEN;
   let reason = 'GitHub could not be reached or gave no usable answer';
   try {
-    const url = `${GITHUB_API_URL || 'https://api.github.com'}/repos/${repo}`;
-    // Not fetch: on Windows, Node 24 crashes when the build exits soon after an https fetch.
-    const { get } = url.startsWith('https:') ? https : http;
-    const response = await new Promise<http.IncomingMessage>((done, fail) => {
-      const headers = { 'user-agent': 'node', ...(key && { authorization: `Bearer ${key}` }) };
-      get(url, { headers, signal: AbortSignal.timeout(10_000) }, done).on('error', fail);
-    });
+    const headers = { 'user-agent': 'node', ...(key && { authorization: `Bearer ${key}` }) };
+    const signal = AbortSignal.timeout(10_000);
+    const ask = (url: URL) =>
+      // Not fetch: on Windows, Node 24 crashes when the build exits soon after an https fetch.
+      new Promise<http.IncomingMessage>((done, fail) => {
+        (url.protocol === 'https:' ? https : http).get(url, { headers, signal }, done).on('error', fail);
+      });
+
+    let url = new URL(`${GITHUB_API_URL || 'https://api.github.com'}/repos/${repo}`);
+    let response = await ask(url);
+    // GitHub redirects a renamed or moved repo. Never to another origin, which would be sent the key.
+    for (let hops = 0; hops < 5 && [301, 302, 307, 308].includes(response.statusCode!); hops++) {
+      const next = new URL(response.headers.location ?? '', url);
+      if (next.origin !== url.origin) break;
+      response.resume();
+      response = await ask((url = next));
+    }
     if (response.statusCode === 200) {
       const { pushed_at } = (await json(response)) as { pushed_at?: string | null };
       const pushed = new Date(pushed_at ?? NaN);
