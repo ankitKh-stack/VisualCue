@@ -23,7 +23,7 @@ test.describe('with only a GitHub address', () => {
     await expect(meta('og:title')).toHaveAttribute('content', 'Sam Sample | VisualCue');
     await expect(meta('og:description')).toHaveAttribute('content', 'I make sample things.');
     await expect(meta('og:type')).toHaveAttribute('content', 'website');
-    await expect(meta('og:url')).toHaveAttribute('content', 'https://ankitkh-stack.github.io/VisualCue/');
+    await expect(meta('og:url')).toHaveAttribute('content', 'https://visualcue.ankitkharel.com/');
   });
 });
 

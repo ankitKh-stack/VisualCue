@@ -104,9 +104,9 @@ async function serve(dist: string) {
   const server = createServer(async (request, response) => {
     let path = decodeURIComponent(new URL(request.url!, 'http://localhost').pathname);
     if (path.endsWith('/')) path += 'index.html';
-    const file = join(dist, path.replace(/^\/VisualCue\//, ''));
+    const file = join(dist, path);
     try {
-      if (!path.startsWith('/VisualCue/') || !file.startsWith(dist + sep)) throw new Error('outside the site');
+      if (!file.startsWith(dist + sep)) throw new Error('outside the site');
       const body = await readFile(file);
       response.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }).end(body);
     } catch {
@@ -126,7 +126,7 @@ export function useSite(content: Content) {
     if (!built.ok) throw new Error(`The sample site did not build:\n${built.output}`);
     server = await serve(built.dist);
     const { port } = server.address() as AddressInfo;
-    Object.assign(site, built, { url: `http://127.0.0.1:${port}/VisualCue/` });
+    Object.assign(site, built, { url: `http://127.0.0.1:${port}/` });
   });
   test.afterAll(() => {
     server?.closeAllConnections();

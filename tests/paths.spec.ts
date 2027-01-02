@@ -3,7 +3,7 @@ import { sampleProject, useSite } from './site.ts';
 
 const site = useSite({ projects: { sample: sampleProject() } });
 
-test('the page and its assets load from under /VisualCue', async ({ page }) => {
+test('the page and its assets load', async ({ page }) => {
   const loaded: { path: string; status: number }[] = [];
   page.on('response', (response) => {
     const { pathname } = new URL(response.url());
@@ -13,7 +13,6 @@ test('the page and its assets load from under /VisualCue', async ({ page }) => {
 
   expect(loaded.some(({ path }) => path.endsWith('.css'))).toBe(true);
   for (const { path, status } of loaded) {
-    expect(path).toMatch(/^\/VisualCue\//);
     expect(status, path).toBe(200);
   }
 });

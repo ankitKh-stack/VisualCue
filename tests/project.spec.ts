@@ -81,7 +81,6 @@ test('a video has controls, its description and a file that loads', async ({ pag
   const player = page.getByLabel('A lantern rising');
   await expect(player).toHaveJSProperty('controls', true);
   const src = await player.evaluate((element: HTMLVideoElement) => element.src);
-  expect(new URL(src).pathname).toMatch(/^\/VisualCue\//);
   const response = await page.request.get(src);
   expect(await response.text()).toBe(video);
 });
